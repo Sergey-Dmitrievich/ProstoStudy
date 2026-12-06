@@ -1,0 +1,42 @@
+/* ==========================================================
+   themes.css — цвета предметов
+   Тема включается классом на <body>: theme-algebra,
+   theme-matan, theme-physics. Если класса нет, работает
+   янтарная тема из base.css.
+   ========================================================== */
+
+/* ---------- АЛГЕБРА: янтарный / красный (по умолчанию) ---------- */
+body.theme-algebra{
+  --bg:#0d0907; --bg2:#120c09; --panel:#18110d; --panel2:#211711; --line:#3b2b20;
+  --text:#f1e6d8; --dim:#a99580;
+  --accent:#ffb454; --accent2:#ff6b4a; --sand:#ffd9a0; --teal:#5ee0c8;
+  --on-accent:#1a0f08;
+}
+body.theme-algebra .top{background:rgba(13,9,7,.92)}
+body.theme-algebra .quest{box-shadow:0 0 0 4px rgba(255,180,84,.06), var(--shadow)}
+
+/* ---------- МАТАНАЛИЗ: синий / голубой ---------- */
+body.theme-matan{
+  --bg:#070b12; --bg2:#0b111b; --panel:#0f1724; --panel2:#152033; --line:#25364f;
+  --text:#e3ebf6; --dim:#8da1bd;
+  --accent:#5aa9ff; --accent2:#9b8cff; --sand:#bcd9ff; --teal:#4fe0b0;
+  --on-accent:#06101e;
+}
+body.theme-matan .top{background:rgba(7,11,18,.92)}
+body.theme-matan .quest{box-shadow:0 0 0 4px rgba(90,169,255,.07), var(--shadow)}
+body.theme-matan .v::before{color:var(--accent)}
+
+/* ---------- ФИЗИКА: зелёный / лаймовый ---------- */
+body.theme-physics{
+  --bg:#07100b; --bg2:#0a150e; --panel:#0f1c14; --panel2:#15281c; --line:#25402f;
+  --text:#e2f1e6; --dim:#8db79a;
+  --accent:#6fe08a; --accent2:#c6e05a; --sand:#c9f2d3; --teal:#5ad6e0;
+  --on-accent:#06130a;
+}
+body.theme-physics .top{background:rgba(7,16,11,.92)}
+body.theme-physics .quest{box-shadow:0 0 0 4px rgba(111,224,138,.07), var(--shadow)}
+
+/* ---------- Карточки предметов на главной ---------- */
+.subj.algebra{--c:#ffb454}
+.subj.matan{--c:#5aa9ff}
+.subj.physics{--c:#6fe08a}

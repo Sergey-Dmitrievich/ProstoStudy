@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDU//HUB — учебная платформа</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  /* всё, что нужно только главной, лежит здесь */
+  .h-wrap{max-width:1040px;margin:0 auto;padding:34px 20px 70px}
+  .h-hero{margin-bottom:30px}
+  .h-hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.12;margin:0 0 12px;letter-spacing:-.5px}
+  .h-hero h1 b{color:var(--accent,#ffb454)}
+  .h-hero p{max-width:640px;font-size:17px;line-height:1.6;opacity:.85;margin:0}
+
+  .subjgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin:26px 0 34px}
+  a.subj{display:block;text-decoration:none;color:inherit;position:relative;overflow:hidden;
+    padding:22px 22px 20px;border-radius:18px;border:1px solid rgba(255,255,255,.09);
+    background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+  a.subj::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--c)}
+  a.subj::after{content:"";position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;
+    background:var(--c);opacity:.09;filter:blur(8px)}
+  a.subj:hover,a.subj:focus-visible{transform:translateY(-4px);border-color:var(--c);
+    box-shadow:0 12px 34px -14px var(--c);outline:none}
+  .subj.algebra{--c:#ffb454}
+  .subj.matan{--c:#5aa9ff}
+  .subj.physics{--c:#6fe08a}
+  .h-ico{font-size:34px;line-height:1;margin-bottom:10px;display:block}
+  .h-name{font-size:21px;font-weight:700;margin:0 0 6px;color:var(--c)}
+  .h-desc{font-size:15px;line-height:1.55;opacity:.85;margin:0 0 14px}
+  .h-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .h-meta span{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);opacity:.85}
+  .h-go{font-weight:700;font-size:15px;color:var(--c)}
+  .subj.soon{opacity:.72}
+  .subj.soon .h-go{color:inherit;opacity:.7;font-weight:600}
+  .h-badge{position:absolute;right:16px;top:16px;font-size:12px;padding:3px 10px;border-radius:999px;
+    background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.25);z-index:1}
+
+  .h-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:6px 0 30px}
+  .h-how div{padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+  .h-how b{display:block;margin-bottom:5px;color:var(--accent,#ffb454)}
+  .h-how span{font-size:14.5px;line-height:1.5;opacity:.85}
+
+  .h-note{padding:16px 20px;border-radius:14px;border-left:4px solid var(--accent,#ffb454);
+    background:rgba(255,255,255,.04);font-size:14.5px;line-height:1.6}
+  .h-note b{color:var(--accent,#ffb454)}
+  .h-foot{margin-top:30px;font-size:13px;opacity:.55;text-align:center}
+</style>
+</head>
+<body class="theme-algebra">
+
+<header class="top">
+  <div class="brand">EDU<b>//</b>HUB</div>
+  <div class="tools">
+    <a class="btn ghost sm" href="subjects/algebra/index.html">Продолжить алгебру →</a>
+  </div>
+</header>
+
+<main class="home">
+<div class="h-wrap">
+
+  <section class="h-hero">
+    <h1>Учись по <b>главам</b>,<br>проверяй себя <b>задачами</b></h1>
+    <p>Каждая тема объясняется с нуля простыми словами, а потом строго и подробно. В конце главы идёт квест: задачи с проверкой ответа, подсказками и полным разбором. За решённые задачи ты получаешь XP и новые ранги.</p>
+  </section>
+
+  <section class="subjgrid" aria-label="Предметы">
+
+    <a class="subj algebra" href="subjects/algebra/index.html" id="card-algebra">
+      <span class="h-ico">🧭</span>
+      <h2 class="h-name">Векторная алгебра</h2>
+      <p class="h-desc">Векторы, базис, определители, метод Гаусса, скалярное, векторное и смешанное произведения. Основа для аналитической геометрии.</p>
+      <div class="h-meta"><span>12 глав</span><span>квесты</span><span>вектор-лаб</span><span>босс</span></div>
+      <span class="h-go" id="go-algebra">▶ Начать</span>
+    </a>
+
+    <a class="subj matan soon" href="subjects/matan/index.html">
+      <span class="h-badge">скоро</span>
+      <span class="h-ico">📈</span>
+      <h2 class="h-name">Матанализ</h2>
+      <p class="h-desc">Пределы, производные, исследование функции и построение графика, интегралы. Всё для сессии.</p>
+      <div class="h-meta"><span>пределы</span><span>производные</span><span>графики</span></div>
+      <span class="h-go">Что здесь будет →</span>
+    </a>
+
+    <a class="subj physics" href="subjects/physics/index.html">
+      <span class="h-ico">⚛️</span>
+      <h2 class="h-name">Физика</h2>
+      <p class="h-desc">Разбор лабораторных работ: теория простыми словами, расчёты шаг за шагом, контрольные вопросы и задачи с проверкой. Сейчас готова лаба Э9.</p>
+      <div class="h-meta"><span>лаба Э9</span><span>квест</span><span>формулы</span></div>
+      <span class="h-go">▶ Начать</span>
+    </a>
+
+  </section>
+
+  <section class="h-how">
+    <div><b>1. Читай главу</b><span>Сначала «Простыми словами», потом строгое определение, рисунок и пример по шагам.</span></div>
+    <div><b>2. Решай квест</b><span>Введи ответ. Платформа скажет, верно ли, и подскажет, если ошибка типичная.</span></div>
+    <div><b>3. Повторяй</b><span>Тренажёр собирает все задачи, а кнопка «Повторить 10 решённых» возвращает старое.</span></div>
+    <div><b>4. Сдай босса</b><span>Мини-контрольная без подсказок и с таймером. Проверка, готов ли ты к настоящей.</span></div>
+  </section>
+
+  <div class="h-note">
+    <b>Про сохранение.</b> Прогресс хранится в браузере (Firefox). Если ты перенесёшь папку или очистишь данные браузера, он может пропасть. Поэтому на странице предмета иногда нажимай <b>«Сохранить»</b>: получится файл, который потом можно загрузить кнопкой <b>«Загрузить»</b>. Открывай платформу всегда одним и тем же способом: двойным кликом по <code>index.html</code> из одной и той же папки.
+  </div>
+
+  <div class="h-foot">EDU//HUB · новый предмет = новая карточка выше + своя папка в <code>subjects/</code></div>
+
+</div>
+</main>
+
+<!--
+  КАК ДОБАВИТЬ НОВЫЙ ПРЕДМЕТ:
+  1) Скопируй папку subjects/matan в subjects/<имя> и поправь текст.
+  2) Скопируй один <a class="subj ..."> выше и поменяй href, название и описание.
+  3) Для цвета используй класс algebra / matan / physics (темы в css/themes.css).
+-->
+
+<script src="js/core.js"></script>
+<script>
+  /* Показываем XP по алгебре, если браузер отдаёт общее хранилище.
+     Если нет, ничего страшного: останется «Начать». */
+  (function () {
+    try {
+      if (!window.EDU || !EDU.init) return;
+      EDU.init({ id: 'algebra', title: 'Векторная алгебра' });
+      var xp = EDU.xp();
+      var go = document.getElementById('go-algebra');
+      if (go && xp > 0) go.textContent = '▶ Продолжить · ' + xp + ' XP';
+    } catch (e) { /* главная должна работать всегда */ }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VECTOR//LAB — Физика · EDU//HUB</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/themes.css">
+</head>
+<body class="theme-physics">
+
+<noscript>
+  <p style="padding:30px;font:18px sans-serif;color:#ffd9a0">
+    Для работы платформы нужен включённый JavaScript.
+  </p>
+</noscript>
+
+<div id="app"></div>
+
+<!-- 1. Движок (порядок важен, ничего не переставляй) -->
+<script src="../../js/core.js"></script>
+<script src="../../js/mathkit.js"></script>
+<script src="../../js/check.js"></script>
+<script src="../../js/blocks.js"></script>
+<script src="../../js/fx.js"></script>
+<script src="../../js/app.js"></script>
+
+<!-- 2. Главы. Новая тема = новый partN.js и одна строка здесь -->
+<script src="part1.js"></script>
+
+<!-- 3. Запуск и настройки -->
+<script>
+EDU.start({
+  id: 'physics',
+  brand: 'PHYS//LAB',
+  sub: 'Физика · лабораторные работы',
+  theme: 'physics',
+  home: '../../index.html',
+  ranks: [[0, 'Наблюдатель'], [50, 'Экспериментатор'], [100, 'Физик'], [140, 'Лаборант-профи']],
+  fx: ['B', '⊗', '⊙', 'Тл', 'μ', 'Σ', '∠'],
+  glossary: [],
+  trainer: false
+});
+</script>
+</body>
+</html>
