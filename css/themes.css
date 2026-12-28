@@ -1,12 +1,11 @@
 /* ==========================================================
    themes.css — цвета предметов
    Тема включается классом на <body>: theme-algebra,
-   theme-matan, theme-physics, theme-geom. Если класса нет,
-   работает янтарная тема из base.css.
+   theme-linear, theme-matan, theme-physics, theme-geom.
+   Если класса нет, работает янтарная тема из base.css.
    ========================================================== */
 
-
-/* ---------- АЛГЕБРА: янтарный / красный (по умолчанию) ---------- */
+/* ---------- ВЕКТОРНАЯ АЛГЕБРА: янтарный / красный ---------- */
 body.theme-algebra{
   --bg:#0d0907; --bg2:#120c09; --panel:#18110d; --panel2:#211711; --line:#3b2b20;
   --text:#f1e6d8; --dim:#a99580;
@@ -16,6 +15,15 @@ body.theme-algebra{
 body.theme-algebra .top{background:rgba(13,9,7,.92)}
 body.theme-algebra .quest{box-shadow:0 0 0 4px rgba(255,180,84,.06), var(--shadow)}
 
+/* ---------- ЛИНЕЙНАЯ АЛГЕБРА: малиновый / персиковый ---------- */
+body.theme-linear{
+  --bg:#0f080a; --bg2:#150b0e; --panel:#1c1014; --panel2:#26161c; --line:#44262f;
+  --text:#f5e6ea; --dim:#ae919a;
+  --accent:#ff6f91; --accent2:#ff9a62; --sand:#ffc9d6; --teal:#5ee0c8;
+  --on-accent:#220811;
+}
+body.theme-linear .top{background:rgba(15,8,10,.92)}
+body.theme-linear .quest{box-shadow:0 0 0 4px rgba(255,111,145,.07), var(--shadow)}
 
 /* ---------- МАТАНАЛИЗ: синий / голубой ---------- */
 body.theme-matan{
@@ -28,7 +36,6 @@ body.theme-matan .top{background:rgba(7,11,18,.92)}
 body.theme-matan .quest{box-shadow:0 0 0 4px rgba(90,169,255,.07), var(--shadow)}
 body.theme-matan .v::before{color:var(--accent)}
 
-
 /* ---------- ФИЗИКА: зелёный / лаймовый ---------- */
 body.theme-physics{
   --bg:#07100b; --bg2:#0a150e; --panel:#0f1c14; --panel2:#15281c; --line:#25402f;
@@ -38,7 +45,6 @@ body.theme-physics{
 }
 body.theme-physics .top{background:rgba(7,16,11,.92)}
 body.theme-physics .quest{box-shadow:0 0 0 4px rgba(111,224,138,.07), var(--shadow)}
-
 
 /* ---------- АНАЛИТИЧЕСКАЯ ГЕОМЕТРИЯ: фиолетовый / розовый ---------- */
 body.theme-geom{
@@ -50,9 +56,9 @@ body.theme-geom{
 body.theme-geom .top{background:rgba(11,9,18,.92)}
 body.theme-geom .quest{box-shadow:0 0 0 4px rgba(180,140,255,.07), var(--shadow)}
 
-
 /* ---------- Карточки предметов на главной ---------- */
 .subj.algebra{--c:#ffb454}
+.subj.linear{--c:#ff6f91}
 .subj.matan{--c:#5aa9ff}
 .subj.physics{--c:#6fe08a}
 .subj.geom{--c:#b48cff}

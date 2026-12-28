@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Экзамен — трон в конце пути</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d9b45a;--light:#f6df9c;--line:rgba(217,180,90,.32)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#030305;color:#f1ece0;font:20px/1.55 'Cormorant Garamond',Georgia,serif}
+#bg,#dust{position:fixed;left:0;top:0;pointer-events:none;z-index:0}
+body:after{content:'';position:fixed;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 120px 20px #000}
+header{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:10px 22px;background:rgba(5,5,7,.9);border-bottom:1px solid var(--gold);box-shadow:0 4px 30px rgba(217,180,90,.25)}
+.brand{font-size:26px;letter-spacing:8px;color:var(--light);text-shadow:0 0 18px rgba(246,223,156,.8)}
+header a{color:var(--gold);text-decoration:none}
+.layout{position:relative;z-index:1;display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;max-width:1180px;margin:0 auto;padding:22px}
+nav,.card{border:1px solid var(--line);border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 0 0 4px rgba(5,5,7,.35),inset 0 0 0 5px rgba(217,180,90,.18)}
+nav{padding:14px;align-self:start;background:rgba(9,8,12,.74);position:sticky;top:calc(var(--head,70px) + 12px);max-height:calc(100vh - var(--head,70px) - 24px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8a6420 transparent}
+nav h4{margin:18px 6px 6px;font-size:14px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+nav button{display:block;width:100%;text-align:left;margin:1px 0;border-color:transparent;background:transparent;padding:4px 10px;font-size:18px}
+.card{padding:22px 26px;margin-bottom:18px;animation:rise .9s both;background:rgba(9,8,12,.56);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);text-shadow:0 1px 4px #000,0 0 8px #000}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+.card.done{border-color:var(--light);box-shadow:0 0 34px rgba(217,180,90,.45),inset 0 0 0 5px rgba(217,180,90,.3)}
+.tag{font-size:14px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+button{background:rgba(5,5,7,.5);color:#f1ece0;border:1px solid var(--line);border-radius:3px;padding:8px 16px;margin:4px 6px 4px 0;font:inherit;cursor:pointer;transition:.25s}
+button:hover{border-color:var(--light);color:var(--light);box-shadow:0 0 14px rgba(246,223,156,.25)}
+nav button.on{background:rgba(217,180,90,.18);border-color:var(--gold);color:var(--light)}
+button.big{background:linear-gradient(135deg,#f6df9c,#8f6a22);border-color:var(--light);color:#14100a;font-weight:700;letter-spacing:1px;text-shadow:none}
+button.big:hover{color:#000;box-shadow:0 0 30px rgba(246,223,156,.6)}
+input{background:rgba(0,0,0,.72);color:#fff;border:1px solid var(--line);border-radius:3px;padding:9px 12px;font:inherit;width:270px;max-width:100%;margin-right:6px}
+input:focus{outline:none;border-color:var(--light);box-shadow:0 0 14px rgba(246,223,156,.3)}
+.sol{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.ok{color:#8fe0a8}.no{color:#ff9a9a}.dim{opacity:.8;font-size:17px}
+.bar{height:8px;border:1px solid var(--line);background:rgba(3,3,4,.8);margin:8px 0;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,#8a6420,#f6df9c);transition:width .8s}
+table.m{display:inline-table;vertical-align:middle;border-left:2px solid var(--gold);border-right:2px solid var(--gold);border-radius:8px;margin:4px 8px}
+table.m td{padding:2px 10px;text-align:center}
+#flash{position:fixed;inset:0;z-index:22;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff3c4,rgba(217,180,90,.3) 40%,transparent 75%)}
+#flash.go{animation:fl .9s}
+@keyframes fl{12%{opacity:.8}}
+#intro{position:fixed;inset:0;z-index:25;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:opacity 1.5s}
+#intro p{font-size:clamp(26px,4.5vw,44px);color:var(--light);margin:8px;animation:rise 2s both}
+#over{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
+#over canvas{display:block}
+.boss{position:absolute;left:50%;top:7vh;transform:translateX(-50%);width:min(520px,86vw);text-align:center;letter-spacing:6px;color:#ff9a9a;text-shadow:0 0 10px #000;transition:opacity 1.2s}
+.boss .bar{height:12px;border-color:#7a2a2a}
+.boss .bar div{background:linear-gradient(90deg,#5a0d14,#e0525c);transition:width .5s}
+.final{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);width:min(560px,94vw);max-height:40vh;overflow:auto;text-align:center;padding:12px 24px;border:1px solid var(--gold);background:rgba(7,6,8,.74);box-shadow:0 0 50px rgba(217,180,90,.35);opacity:0;visibility:hidden;transition:opacity 2s}
+.final.show{opacity:1;visibility:visible}
+.final h1{margin:4px 0;font-size:clamp(28px,4vw,42px);color:var(--light);letter-spacing:5px;text-shadow:0 0 22px rgba(246,223,156,.7)}
+.seal{width:52px;height:52px;margin:0 auto;border-radius:50%;border:2px solid var(--light);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--light);box-shadow:0 0 24px rgba(246,223,156,.6),inset 0 0 14px rgba(246,223,156,.4)}
+#skip{position:absolute;right:12px;top:1vh;opacity:.55;font-size:16px;padding:2px 12px}
+@media(max-width:800px){
+  .layout{grid-template-columns:minmax(0,1fr);padding:12px}
+  nav{z-index:2;max-height:30vh;background:rgba(9,8,12,.94)}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="dust"></canvas>
+<div id="flash"></div>
+<header>
+  <div class="brand">⚜ ЭКЗАМЕН</div>
+  <div id="stat" class="dim"></div>
+  <div><button id="fsb">⛶ На весь экран</button><button id="snd">🔊 Звук</button><button id="fxb">Пыль</button><button id="rst">↺ Сброс прогресса</button> <a href="../../index.html">← На главную</a></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+
+<script src="theory.js"></script>
+<script>
+function r(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function nz(a, b) { var x = 0; while (x === 0) x = r(a, b); return x; }
+function pick(a) { return a[r(0, a.length - 1)]; }
+function V(v) { return '(' + v.join('; ') + ')'; }
+function P(x) { return x < 0 ? '(' + x + ')' : String(x); }
+function add(a, b, k) { return a.map(function (x, i) { return x + b[i] * (k === undefined ? 1 : k); }); }
+function sub(a, b) { return add(a, b, -1); }
+function dot(a, b) { return a.reduce(function (s, x, i) { return s + x * b[i]; }, 0); }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function det3(m) { return dot(m[0], cross(m[1], m[2])); }
+function vec3() { return [r(-4, 4), r(-4, 4), r(-4, 4)]; }
+function m2() { return [[r(-4, 4), r(-4, 4)], [r(-4, 4), r(-4, 4)]]; }
+function any(v) { return v.some(Boolean); }
+function M(m) { return '<table class="m">' + m.map(function (row) { return '<tr><td>' + row.join('</td><td>') + '</td></tr>'; }).join('') + '</table>'; }
+function mul(a, b) { return a.map(function (row) { return [0, 1].map(function (j) { return row[0] * b[0][j] + row[1] * b[1][j]; }); }); }
+function flat(m) { return m.reduce(function (s, x) { return s.concat(x); }, []); }
+function lin(c, free) {
+  var names = ['x', 'y', 'z'], s = '';
+  c.forEach(function (k, i) {
+    if (!k) return;
+    s += s ? (k < 0 ? ' − ' : ' + ') : (k < 0 ? '−' : '');
+    s += (Math.abs(k) === 1 ? '' : Math.abs(k)) + names[i];
+  });
+  if (free) s += (free < 0 ? ' − ' : ' + ') + Math.abs(free);
+  return s;
+}
+function sh(n, x) { return x === 0 ? n : '(' + n + (x < 0 ? ' + ' : ' − ') + Math.abs(x) + ')'; }
+function canon(p, s) { return sh('x', p[0]) + '/' + P(s[0]) + ' = ' + sh('y', p[1]) + '/' + P(s[1]) + ' = ' + sh('z', p[2]) + '/' + P(s[2]); }
+function angleTask() {
+  var t = pick([[[1, 1, 0], [0, 1, 1], 60], [[1, 0, 0], [1, 1, 0], 45], [[1, 1, 0], [-1, 0, 1], 120], [[1, 1, 0], [1, -1, 0], 90], [[1, 0, 0], [-1, 1, 0], 135]]);
+  var o = pick([[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2]]), k = r(1, 3), m = r(1, 3);
+  return { a: o.map(function (i) { return t[0][i] * k; }), b: o.map(function (i) { return t[1][i] * m; }), deg: t[2] };
+}
+function triple() {
+  var t = pick([[[1, 2, 2], 3], [[2, -1, 2], 3], [[2, 3, 6], 7], [[-2, 6, 3], 7], [[4, 0, -3], 5]]);
+  return { v: t[0], len: t[1] };
+}
+
+var GEN = [];
+function G(s, n, f, prop) { GEN.push({ s: s, n: n, f: f, prop: prop }); }
+
+G('L', 'Действия и транспонирование', function () {
+  var a = m2(), b = m2();
+  var c = a.map(function (row, i) { return row.map(function (x, j) { return 2 * x - 3 * b[i][j]; }); });
+  var t = [[c[0][0], c[1][0]], [c[0][1], c[1][1]]];
+  return { q: 'Найди (2A − 3B)ᵀ. A = ' + M(a) + ' B = ' + M(b) + '<br>Введи 4 числа по строкам.', ans: flat(t), sol: '2A − 3B = ' + M(c) + '<br>Транспонируем: ' + M(t) };
+});
+G('L', 'Произведение матриц', function () {
+  var a = m2(), b = m2(), c = mul(a, b);
+  return { q: 'Найди C = A·B. A = ' + M(a) + ' B = ' + M(b) + '<br>Введи 4 числа по строкам.', ans: flat(c), sol: 'Строку A умножаем на столбец B и складываем.<br>C = ' + M(c) };
+});
+G('L', 'Определитель 3-го порядка', function () {
+  var m = [vec3(), vec3(), vec3()], c = cross(m[1], m[2]);
+  return { q: 'Вычисли определитель ' + M(m), ans: [det3(m)], sol: 'Алгебраические дополнения первой строки: ' + V(c) + '.<br>Δ = ' + m[0].map(function (x, i) { return P(x) + '·' + P(c[i]); }).join(' + ') + ' = ' + det3(m) };
+});
+G('L', 'Минор и алгебраическое дополнение', function () {
+  var m = [vec3(), vec3(), vec3()], i = r(0, 2), j = r(0, 2);
+  var s = m.filter(function (x, k) { return k !== i; }).map(function (row) { return row.filter(function (x, k) { return k !== j; }); });
+  var mn = s[0][0] * s[1][1] - s[0][1] * s[1][0], al = (i + j) % 2 ? -mn : mn, name = (i + 1) + '' + (j + 1);
+  return { q: 'Для матрицы ' + M(m) + ' найди минор M' + name + ' и алгебраическое дополнение A' + name + '. Введи два числа.', ans: [mn, al], sol: 'Вычёркиваем строку ' + (i + 1) + ' и столбец ' + (j + 1) + ': ' + M(s) + '<br>M = ' + mn + '<br>A = (−1) в степени ' + (i + j + 2) + ', умножить на M, то есть ' + al };
+});
+G('L', 'Обратная матрица', function () {
+  var a = nz(-4, 4), b = nz(-4, 4), m = [[1, a], [b, 1 + a * b]], inv = [[1 + a * b, -a], [-b, 1]];
+  return { q: 'Найди обратную матрицу для A = ' + M(m) + '<br>Введи 4 числа по строкам.', ans: flat(inv), sol: 'det A = 1. Меняем местами элементы главной диагонали, у двух других меняем знак, делим на det.<br>' + M(inv) };
+});
+G('L', 'Матричное уравнение', function () {
+  var a = nz(-3, 3), b = nz(-3, 3), A = [[1, a], [b, 1 + a * b]], inv = [[1 + a * b, -a], [-b, 1]];
+  var X = [[r(-3, 3), r(-3, 3)], [r(-3, 3), r(-3, 3)]], left = r(0, 1), B = left ? mul(A, X) : mul(X, A);
+  return { q: 'Реши уравнение ' + (left ? 'A·X = B' : 'X·A = B') + '. A = ' + M(A) + ' B = ' + M(B) + '<br>Введи X по строкам.', ans: flat(X), sol: 'A⁻¹ = ' + M(inv) + '<br>' + (left ? 'X = A⁻¹·B (слева)' : 'X = B·A⁻¹ (справа)') + '<br>X = ' + M(X) };
+});
+G('L', 'Ранг', function () {
+  var u = [1, r(-3, 3), r(-3, 3)], v = [0, 1, r(-3, 3)], k = nz(-3, 3), m = nz(-2, 2), rank = r(1, 3), rows;
+  var comb = u.map(function (x, i) { return k * x + m * v[i]; });
+  if (rank === 1) rows = [u, u.map(function (x) { return k * x; }), u.map(function (x) { return m * x; })];
+  else { if (rank === 3) comb[2] += nz(-3, 3); rows = [u, v, comb]; }
+  return { q: 'Найди ранг матрицы ' + M(rows), ans: [rank], sol: 'Приводим к ступенчатому виду и считаем ненулевые строки.<br>Ранг равен ' + rank + '.' };
+});
+G('L', 'Система уравнений', function () {
+  var m, d;
+  do { m = [vec3(), vec3(), vec3()]; d = det3(m); } while (d === 0 || Math.abs(d) > 40);
+  var x = [r(-3, 3), r(-3, 3), r(-3, 3)], b = m.map(function (row) { return dot(row, x); });
+  var ds = [0, 1, 2].map(function (j) { return det3(m.map(function (row, i) { var c = row.slice(); c[j] = b[i]; return c; })); });
+  return { q: 'Реши систему ' + pick(['методом Крамера', 'методом Гаусса', 'матричным методом']) + ':<br>' + m.map(function (row, i) { return (lin(row) || '0') + ' = ' + b[i]; }).join('<br>') + '<br>Введи x, y, z.', ans: x, sol: 'Проверка через Крамера: Δ = ' + d + ', Δx = ' + ds[0] + ', Δy = ' + ds[1] + ', Δz = ' + ds[2] + '.<br>Ответ: ' + V(x) };
+});
+G('L', 'Однородная система', function () {
+  var a, b, s;
+  do { a = vec3(); b = vec3(); s = cross(a, b); } while (!any(s));
+  return { q: 'Найди любое ненулевое решение системы:<br>' + lin(a) + ' = 0<br>' + lin(b) + ' = 0<br>Введи x, y, z.', ans: s, sol: 'Ранг равен 2, неизвестных 3, значит в ФСР одно решение.<br>Подходит ' + V(s) + ' и любое пропорциональное ему.' };
+}, true);
+G('L', 'Совместность с параметром', function () {
+  var p = nz(-4, 4), q = r(-5, 5), k = pick([-3, -2, 2, 3]), none = r(0, 1), c = k * q + (none ? nz(-4, 4) : 0);
+  return { q: 'При каком a система ' + (none ? 'несовместна' : 'имеет бесконечно много решений') + '?<br>' + lin([1, p]) + ' = ' + q + '<br>' + k + 'x + ay = ' + c, ans: [k * p], sol: 'Определитель системы: a − ' + P(k * p) + ' = 0, значит a = ' + (k * p) + '.<br>Правая часть второго уравнения ' + (none ? 'не ' : '') + 'пропорциональна первой.' };
+});
+
+G('V', 'Длина и направляющие косинусы', function () {
+  var t = triple(), k = r(1, 3), a = t.v.map(function (x) { return x * k; });
+  return { q: 'Для вектора a = ' + V(a) + ' найди длину и cos α (угол с осью Ox). Два числа, косинус можно дробью.', ans: [t.len * k, t.v[0] / t.len], sol: '|a| = ' + (t.len * k) + '<br>cos α = ' + a[0] + '/' + (t.len * k) };
+});
+G('V', 'Угол между векторами', function () {
+  var t = angleTask();
+  return { q: 'Найди угол в градусах между векторами a = ' + V(t.a) + ' и b = ' + V(t.b) + '.', ans: [t.deg], sol: 'cos φ = a·b / (|a|·|b|), a·b = ' + dot(t.a, t.b) + '.<br>φ = ' + t.deg + '°' };
+});
+G('V', 'Проекция вектора', function () {
+  var t = triple(), a = vec3();
+  return { q: 'Найди проекцию вектора a = ' + V(a) + ' на вектор b = ' + V(t.v) + '. Можно дробью.', ans: [dot(a, t.v) / t.len], sol: 'пр = a·b / |b| = ' + dot(a, t.v) + '/' + t.len };
+});
+G('V', 'Разложение по базису', function () {
+  var a, b;
+  do { a = [r(-4, 4), r(-4, 4)]; b = [r(-4, 4), r(-4, 4)]; } while (a[0] * b[1] - a[1] * b[0] === 0);
+  var x = nz(-3, 3), y = nz(-3, 3), c = [x * a[0] + y * b[0], x * a[1] + y * b[1]];
+  return { q: 'Разложи вектор c = ' + V(c) + ' по базису a = ' + V(a) + ', b = ' + V(b) + '. Введи α и β.', ans: [x, y], sol: P(a[0]) + 'α + ' + P(b[0]) + 'β = ' + c[0] + '<br>' + P(a[1]) + 'α + ' + P(b[1]) + 'β = ' + c[1] + '<br>α = ' + x + ', β = ' + y };
+});
+G('V', 'Перпендикулярность', function () {
+  var a = [nz(-4, 4), pick([1, -1]), nz(-4, 4)], x = nz(-4, 4), z = r(-4, 4), l = -(a[0] * x + a[2] * z) / a[1];
+  return { q: 'При каком λ векторы a = ' + V(a) + ' и b = (' + x + '; λ; ' + z + ') перпендикулярны?', ans: [l], sol: 'a·b = 0:<br>' + P(a[0]) + '·' + P(x) + ' + ' + P(a[1]) + '·λ + ' + P(a[2]) + '·' + P(z) + ' = 0<br>λ = ' + l };
+});
+G('V', 'Векторное произведение', function () {
+  var a = vec3(), b = vec3(), c = cross(a, b);
+  return { q: 'Найди a × b, если a = ' + V(a) + ', b = ' + V(b) + '.', ans: c, sol: 'x = ' + P(a[1]) + '·' + P(b[2]) + ' − ' + P(a[2]) + '·' + P(b[1]) + ' = ' + c[0] + '<br>y = ' + P(a[2]) + '·' + P(b[0]) + ' − ' + P(a[0]) + '·' + P(b[2]) + ' = ' + c[1] + '<br>z = ' + P(a[0]) + '·' + P(b[1]) + ' − ' + P(a[1]) + '·' + P(b[0]) + ' = ' + c[2] };
+});
+G('V', 'Площадь треугольника', function () {
+  var a, b, c, n;
+  do { a = vec3(); b = vec3(); c = vec3(); n = cross(sub(b, a), sub(c, a)); } while (!any(n));
+  return { q: 'Треугольник: A' + V(a) + ', B' + V(b) + ', C' + V(c) + '. Найди квадрат его площади S². Можно дробью.', ans: [dot(n, n) / 4], sol: 'AB × AC = ' + V(n) + '.<br>S² = ' + dot(n, n) + '/4' };
+});
+G('V', 'Компланарность', function () {
+  var a, b, n;
+  do { a = vec3(); b = vec3(); n = cross(a, b); } while (!any(n));
+  var c = add(a, b, nz(-2, 2)), j = n[0] ? 0 : n[1] ? 1 : 2, ans = c[j], show = c.slice();
+  show[j] = 'λ';
+  return { q: 'При каком λ векторы a = ' + V(a) + ', b = ' + V(b) + ', c = ' + V(show) + ' компланарны?', ans: [ans], sol: 'Определитель из координат равен 0.<br>λ = ' + ans };
+});
+G('V', 'Объём тетраэдра', function () {
+  var a, b, c, d;
+  do { a = vec3(); b = vec3(); c = vec3(); d = det3([a, b, c]); } while (d === 0);
+  return { q: 'Найди объём тетраэдра на векторах a = ' + V(a) + ', b = ' + V(b) + ', c = ' + V(c) + '. Можно дробью.', ans: [Math.abs(d) / 6], sol: 'Смешанное произведение равно ' + d + '.<br>V = ' + Math.abs(d) + '/6' };
+});
+
+G('G', 'Медиана и биссектриса', function () {
+  var dirs = [[3, 4], [4, -3], [0, 5], [-4, 3], [5, 0], [-3, -4]], u, v;
+  do { u = pick(dirs); v = pick(dirs); } while (u[0] * v[1] - u[1] * v[0] === 0);
+  var k = r(1, 2), m = r(1, 2), B = [r(-3, 3), r(-3, 3)], A = add(B, u, k), C = add(B, v, m), bis = r(0, 1);
+  var p = bis ? 5 * k : 1, q = bis ? 5 * m : 1, K = A.map(function (x, i) { return (q * x + p * C[i]) / (p + q); });
+  return { q: 'A' + V(A) + ', B' + V(B) + ', C' + V(C) + '. Найди точку K, в которой ' + (bis ? 'биссектриса' : 'медиана') + ' из B пересекает AC. Можно дробями.', ans: K, sol: (bis ? '|BA| = ' + p + ', |BC| = ' + q + '. AK : KC = |BA| : |BC|.' : 'Медиана приходит в середину AC.') + '<br>K = ' + V(K.map(function (x) { return Math.round(x * 1000) / 1000; })) };
+});
+G('G', 'Полярные координаты', function () {
+  var a = r(1, 6), t = pick([[1, 0, 0], [1, 1, 45], [0, 1, 90], [-1, 1, 135], [-1, 0, 180], [-1, -1, 225], [0, -1, 270], [1, -1, 315]]);
+  var x = a * t[0], y = a * t[1];
+  return { q: 'Переведи точку M(' + x + '; ' + y + ') в полярные координаты. Введи r² и φ в градусах (от 0 до 360).', ans: [x * x + y * y, t[2]], sol: 'r² = ' + (x * x + y * y) + '<br>φ = ' + t[2] + '°' };
+});
+G('G', 'Преобразование координат', function () {
+  var o = [r(-4, 4), r(-4, 4)], t = pick([[90, 0, 1], [180, -1, 0], [270, 0, -1]]), X = nz(-5, 5), Y = nz(-5, 5);
+  var p = [X * t[1] - Y * t[2] + o[0], X * t[2] + Y * t[1] + o[1]];
+  return { q: 'Начало перенесли в точку O′' + V(o) + ' и повернули оси на ' + t[0] + '°. Найди новые координаты точки M' + V(p) + '.', ans: [X, Y], sol: 'x = X·cos α − Y·sin α + a, y = X·sin α + Y·cos α + b.<br>X = ' + X + ', Y = ' + Y };
+});
+G('G', 'Прямая на плоскости', function () {
+  var n = [nz(-5, 5), nz(-5, 5)], p = [r(-5, 5), r(-5, 5)], c0 = nz(-6, 6), par = r(0, 1);
+  var k = par ? n : [-n[1], n[0]], C = -dot(k, p);
+  return { q: 'Составь уравнение прямой через M' + V(p) + ' ' + (par ? 'параллельно' : 'перпендикулярно') + ' прямой ' + lin(n, c0) + ' = 0. Введи A, B, C.', ans: [k[0], k[1], C], sol: 'Нормаль искомой прямой ' + V(k) + '.<br>' + lin(k, C) + ' = 0' };
+}, true);
+G('G', 'Расстояние до прямой или плоскости', function () {
+  var t = pick([[[3, 4], 5], [[4, -3], 5], [[1, 2, 2], 3], [[2, -1, 2], 3], [[2, 3, -6], 7]]);
+  var n = t[0], p = n.map(function () { return r(-5, 5); }), D = r(-9, 9), top = Math.abs(dot(n, p) + D);
+  return { q: 'Найди расстояние от точки M' + V(p) + ' до ' + (n.length === 2 ? 'прямой ' : 'плоскости ') + lin(n, D) + ' = 0. Можно дробью.', ans: [top / t[1]], sol: 'Модуль левой части: ' + top + '. Длина нормали: ' + t[1] + '.<br>d = ' + top + '/' + t[1] };
+});
+G('G', 'Плоскость через три точки', function () {
+  var a, b, c, n;
+  do { a = vec3(); b = vec3(); c = vec3(); n = cross(sub(b, a), sub(c, a)); } while (!any(n));
+  var D = -dot(n, a);
+  return { q: 'Составь уравнение плоскости через A' + V(a) + ', B' + V(b) + ', C' + V(c) + '. Введи A, B, C, D.', ans: n.concat(D), sol: 'n = AB × AC = ' + V(n) + '.<br>' + lin(n, D) + ' = 0' };
+}, true);
+G('G', 'Плоскость по двум точкам и вектору', function () {
+  var a, b, v, n;
+  do { a = vec3(); b = vec3(); v = vec3(); n = cross(sub(b, a), v); } while (!any(n));
+  var D = -dot(n, a);
+  return { q: 'Составь уравнение плоскости через A' + V(a) + ' и B' + V(b) + ' параллельно вектору a = ' + V(v) + '. Введи A, B, C, D.', ans: n.concat(D), sol: 'n = AB × a = ' + V(n) + '.<br>' + lin(n, D) + ' = 0' };
+}, true);
+G('G', 'Плоскость через прямую', function () {
+  var p = vec3(), s, w, n, perp = r(0, 1);
+  do { s = vec3(); w = vec3(); n = cross(s, perp ? w : sub(w, p)); } while (!any(n) || !any(s));
+  var D = -dot(n, p);
+  return { q: 'Составь уравнение плоскости через прямую ' + canon(p, s) + (perp ? ' перпендикулярно плоскости ' + lin(w, 5) + ' = 0' : ' и точку M' + V(w)) + '. Введи A, B, C, D.', ans: n.concat(D), sol: 'Два вектора плоскости: ' + V(s) + ' и ' + V(perp ? w : sub(w, p)) + '.<br>n = ' + V(n) + '<br>' + lin(n, D) + ' = 0' };
+}, true);
+G('G', 'Прямая через две точки', function () {
+  var a = vec3(), s = [nz(-4, 4), nz(-4, 4), nz(-4, 4)], b = add(a, s);
+  return { q: 'Прямая проходит через A' + V(a) + ' и B' + V(b) + '. Запиши на бумаге канонические уравнения, а сюда введи направляющий вектор.', ans: s, sol: 's = AB = ' + V(s) + '<br>' + canon(a, s) };
+}, true);
+G('G', 'Прямая из двух плоскостей', function () {
+  var a, b, s;
+  do { a = vec3(); b = vec3(); s = cross(a, b); } while (!any(s));
+  return { q: 'Найди направляющий вектор прямой:<br>' + lin(a, nz(-5, 5)) + ' = 0<br>' + lin(b, nz(-5, 5)) + ' = 0', ans: s, sol: 's = n₁ × n₂ = ' + V(s) };
+}, true);
+G('G', 'Угол между прямыми или плоскостями', function () {
+  var t = angleTask(), deg = t.deg > 90 ? 180 - t.deg : t.deg, pl = r(0, 1);
+  return { q: 'Найди угол в градусах между ' + (pl ? 'плоскостями ' + lin(t.a, 1) + ' = 0 и ' + lin(t.b, -2) + ' = 0.' : 'прямыми с направляющими векторами ' + V(t.a) + ' и ' + V(t.b) + '.'), ans: [deg], sol: 'cos φ = |скалярное произведение| / произведение длин.<br>φ = ' + deg + '°' };
+});
+G('G', 'Расположение прямой и плоскости', function () {
+  var n, s, kind = r(0, 2), p = vec3();
+  do { n = vec3(); s = kind ? cross(n, vec3()) : vec3(); } while (!any(n) || !any(s) || (!kind && dot(n, s) === 0));
+  var D = -dot(n, p) + (kind === 2 ? 0 : nz(-5, 5));
+  return { q: 'Как расположены прямая ' + canon(p, s) + ' и плоскость ' + lin(n, D) + ' = 0?', opts: ['пересекаются в одной точке', 'прямая параллельна плоскости', 'прямая лежит в плоскости'], ans: kind, sol: 'q = n·s = ' + dot(n, s) + '<br>r = ' + (dot(n, p) + D) + '<br>q ≠ 0: пересекаются. q = 0, r ≠ 0: параллельна. q = 0, r = 0: лежит.' };
+});
+G('G', 'Точка пересечения', function () {
+  var p = vec3(), s, n;
+  do { s = [nz(-3, 3), nz(-3, 3), nz(-3, 3)]; n = vec3(); } while (dot(n, s) === 0);
+  var t = nz(-3, 3), h = add(p, s, t), D = -dot(n, h);
+  return { q: 'Найди точку пересечения прямой ' + canon(p, s) + ' и плоскости ' + lin(n, D) + ' = 0.', ans: h, sol: 'Переписываем прямую через t и подставляем в плоскость: t = ' + t + '.<br>Точка ' + V(h) };
+});
+G('G', 'Проекция и симметричная точка', function () {
+  var n, H = vec3(), t = nz(-2, 2), sym = r(0, 1);
+  do { n = [r(-2, 2), r(-2, 2), r(-2, 2)]; } while (!any(n));
+  var m = add(H, n, t), D = -dot(n, H), ans = sym ? add(H, n, -t) : H;
+  return { q: 'Найди ' + (sym ? 'точку, симметричную точке' : 'проекцию точки') + ' M' + V(m) + (sym ? ' относительно плоскости ' : ' на плоскость ') + lin(n, D) + ' = 0.', ans: ans, sol: 'Перпендикуляр из M с направлением ' + V(n) + ' пересекает плоскость в H' + V(H) + '.' + (sym ? '<br>M′ = 2H − M = ' + V(ans) : '') };
+});
+G('G', 'Параллельность с параметром', function () {
+  var s = [nz(-3, 3), nz(-3, 3), 1], A = nz(-4, 4), B = nz(-4, 4), l = -(A * s[0] + B * s[1]);
+  return { q: 'При каком λ плоскость ' + lin([A, B]) + ' + λz + 7 = 0 параллельна прямой с направляющим вектором ' + V(s) + ' (или содержит её)?', ans: [l], sol: 'n·s = 0:<br>' + P(A) + '·' + P(s[0]) + ' + ' + P(B) + '·' + P(s[1]) + ' + λ = 0<br>λ = ' + l };
+});
+
+var SEC = { L: 'Линейная алгебра', V: 'Векторная алгебра', G: 'Аналитическая геометрия' };
+var RANKS = [[0, 'Ученик'], [1, 'Претендент'], [2, 'Боец'], [4, 'Знаток'], [6, 'Мастер'], [8, 'Магистр'], [10, 'Легенда']];
+var store = {};
+try { store = JSON.parse(localStorage.getItem('exam-train')) || {}; } catch (e) {}
+store.ok = store.ok || 0;
+store.all = store.all || 0;
+store.th = store.th || {};
+store.seen = store.seen || {};
+store.wins = store.wins || 0;
+store.perfect = store.perfect || 0;
+
+function rankNow() {
+  var i = 0;
+  while (i + 1 < RANKS.length && store.wins >= RANKS[i + 1][0]) i++;
+  return { name: RANKS[i][1], next: RANKS[i + 1] };
+}
+function rankHtml() {
+  var k = rankNow();
+  return '<div class="tag">Ранг: ' + k.name + '</div><div class="bar"><div style="width:' + Math.min(100, store.wins * 10) + '%"></div></div><div class="dim">Выиграно билетов: ' + store.wins + ', идеальных: ' + store.perfect + (k.next ? ' · до ранга «' + k.next[1] + '» побед: ' + (k.next[0] - store.wins) : ' · высший ранг взят') + '</div>';
+}
+function save() {
+  try { localStorage.setItem('exam-train', JSON.stringify(store)); } catch (e) {}
+  stats();
+}
+function measure() {
+  document.documentElement.style.setProperty('--head', document.querySelector('header').offsetHeight + 'px');
+}
+function stats() {
+  var known = Object.keys(store.th).filter(function (k) { return store.th[k]; }).length;
+  document.getElementById('stat').textContent = rankNow().name + ' · задачи ' + store.ok + '/' + store.all + ' · теория ' + known + '/' + (window.THEORY || []).length + ' · побед ' + store.wins;
+  measure();
+}
+window.addEventListener('resize', measure);
+
+var main = document.getElementById('main'), nav = document.getElementById('nav'), timer = null;
+function el(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+function btn(text, fn, cls) { var b = el('button', cls || '', text); b.onclick = fn; return b; }
+
+/* ===== ЗВУК ===== */
+var ac = null, muted = false;
+function audio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (ac && ac.state === 'suspended' && !muted) ac.resume();
+  return ac;
+}
+function tone(freq, dur, vol, delay, attack, type, out) {
+  if (!audio()) return;
+  var t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  g.connect(out || ac.destination);
+  o.start(t);
+  o.stop(t + dur + 0.1);
+}
+function boom(out) {
+  tone(55, 2, 0.45, 0, 0.01, 'sine', out);
+  tone(82, 1.2, 0.2, 0, 0.01, 'triangle', out);
+}
+function anthem() {
+  if (!audio()) return null;
+  var out = ac.createGain();
+  out.connect(ac.destination);
+  [55, 110, 164.8].forEach(function (f) { tone(f, 22, 0.08, 0, 4, 'triangle', out); });
+  [[220, 261.6, 329.6], [174.6, 220, 261.6], [220, 277.2, 329.6, 440, 554.4]].forEach(function (chord, i) {
+    chord.forEach(function (f) {
+      tone(f, i === 2 ? 14 : 5, 0.04, i * 3, 1.5, 'sine', out);
+      tone(f * 2.003, i === 2 ? 14 : 5, 0.012, i * 3, 2, 'triangle', out);
+    });
+  });
+  return out;
+}
+
+/* ===== СЦЕНА: ЗАЛ, ТРОН И ДРЕВО ===== */
+var TREE = [], STARS = [], hall = document.createElement('canvas');
+(function () {
+  function grow(x, y, a, len, w, lvl, max) {
+    if (lvl >= max) return;
+    var bend = (Math.random() - 0.5) * len * 0.5;
+    var ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+    TREE.push({ x: x, y: y, mx: (x + ex) / 2 - Math.sin(a) * bend, my: (y + ey) / 2 + Math.cos(a) * bend, ex: ex, ey: ey, w: w, d: lvl / 7, p: Math.random() });
+    [-1, 1].forEach(function (side) {
+      grow(ex, ey, a + side * (0.22 + Math.random() * 0.3), len * 0.79, w * 0.68, lvl + 1, max);
+    });
+  }
+  [0.35, 0.92, 1.57, 2.22, 2.79].forEach(function (a) { grow(0, 36, a, 17, 1.1, 0, 6); });
+  [-0.5, -1.2, -1.94, -2.64].forEach(function (a) { grow(0, 8, a, 8, 0.8, 1, 5); });
+  for (var i = 0; i < 160; i++) STARS.push([Math.random(), Math.random(), Math.random() * 1.6 + 0.4, Math.random() * 6]);
+})();
+function clamp(x) { return Math.max(0, Math.min(1, x)); }
+
+function drawHall() {
+  var W = hall.width = window.innerWidth, H = hall.height = window.innerHeight, F = H * 0.68, m = hall.getContext('2d');
+  var g = m.createRadialGradient(W / 2, F, 0, W / 2, F, Math.max(W, H) * 0.7);
+  g.addColorStop(0, '#3a2c14');
+  g.addColorStop(0.4, '#0e0c10');
+  g.addColorStop(1, '#020203');
+  m.fillStyle = g;
+  m.fillRect(0, 0, W, H);
+  m.fillStyle = 'rgba(0,0,0,.6)';
+  m.fillRect(0, F, W, H - F);
+  m.strokeStyle = 'rgba(217,180,90,.28)';
+  m.lineWidth = 1;
+  for (var i = -12; i <= 12; i++) { m.beginPath(); m.moveTo(W / 2 + i * 12, F); m.lineTo(W / 2 + i * W / 7, H); m.stroke(); }
+  for (var y = 4; F + y < H; y *= 1.55) { m.beginPath(); m.moveTo(0, F + y); m.lineTo(W, F + y); m.stroke(); }
+  [-1, 1].forEach(function (side) {
+    for (var j = 4; j >= 0; j--) {
+      var far = j / 5, x = W / 2 + side * W * (0.5 - far * 0.34), w = 70 * (1 - far * 0.75), top = F * far * 0.75, bot = F + (H - F) * (1 - far);
+      var c = m.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+      c.addColorStop(0, '#050506');
+      c.addColorStop(0.45, '#27232c');
+      c.addColorStop(1, '#040405');
+      m.fillStyle = c;
+      m.fillRect(x - w / 2, top, w, bot - top);
+      m.fillStyle = 'rgba(217,180,90,' + (0.75 - far * 0.5) + ')';
+      m.fillRect(x - w * 0.68, top, w * 1.36, w * 0.14);
+      m.fillRect(x - w * 0.55, top + w * 0.24, w * 1.1, w * 0.06);
+      m.fillRect(x - w * 0.68, bot - w * 0.14, w * 1.36, w * 0.14);
+    }
+  });
+}
+
+/* o: t, grow, gold, zoom, base (низ трона, доля высоты), dx (сдвиг вбок) */
+function scene(c, W, H, o) {
+  var U = Math.min(H / 112, W / 112) * (o.zoom || 1), x0 = W / 2 + (o.dx || 0), y0 = H * (o.base || 0.94), t = o.t;
+  function X(x) { return x0 + x * U; }
+  function Y(y) { return y0 - y * U; }
+  function poly(pts, fill, stroke) {
+    c.beginPath();
+    pts.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1])); });
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = Math.max(1, U * 0.22); c.stroke(); }
+  }
+  function mirror(pts) { return pts.concat(pts.slice().reverse().map(function (p) { return [-p[0], p[1]]; })); }
+  function glow(x, y, rad, color) {
+    var g = c.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  var k = o.gold, col = [90 + 165 * k, 255 - 48 * k, 170 - 65 * k].map(Math.round).join(',');
+
+  c.drawImage(hall, 0, 0, W, H);
+  STARS.forEach(function (s) {
+    c.fillStyle = 'rgba(255,240,210,' + (0.25 + 0.25 * Math.sin(t * 1.4 + s[3])) + ')';
+    c.fillRect(s[0] * W, s[1] * H, s[2], s[2]);
+  });
+  glow(X(0), Y(38), U * 62, 'rgba(' + col + ',' + (0.1 + 0.28 * o.grow) + ')');
+
+  /* древо */
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  TREE.forEach(function (s) {
+    var p = clamp((o.grow - s.d) / 0.14);
+    if (!p) return;
+    var sway = Math.sin(t * 0.7 + s.p * 6) * s.d * 0.7;
+    var ax = s.x + (s.mx - s.x) * p, ay = s.y + (s.my - s.y) * p;
+    var bx = s.mx + (s.ex - s.mx) * p, by = s.my + (s.ey - s.my) * p;
+    var ex = ax + (bx - ax) * p, ey = ay + (by - ay) * p;
+    c.beginPath();
+    c.moveTo(X(s.x), Y(s.y));
+    c.quadraticCurveTo(X(ax + sway), Y(ay), X(ex + sway), Y(ey));
+    c.strokeStyle = 'rgba(' + col + ',.13)';
+    c.lineWidth = s.w * U * 3.2;
+    c.stroke();
+    c.strokeStyle = 'rgba(' + col + ',.7)';
+    c.lineWidth = Math.max(0.6, s.w * U * 0.7);
+    c.stroke();
+    if (p === 1 && s.p < 0.3) {
+      var q = (t * 0.35 + s.p * 9) % 1, i = 1 - q;
+      c.fillStyle = 'rgba(255,250,220,.85)';
+      c.beginPath();
+      c.arc(X(i * i * s.x + 2 * i * q * s.mx + q * q * s.ex + sway * q), Y(i * i * s.y + 2 * i * q * s.my + q * q * s.ey), U * 0.45, 0, 6.29);
+      c.fill();
+    }
+  });
+  c.restore();
+
+  /* ступени и трон из чёрного мрамора с золотом */
+  var marble = c.createLinearGradient(X(-22), Y(50), X(22), Y(0));
+  marble.addColorStop(0, '#322e39');
+  marble.addColorStop(0.3, '#0b0a0d');
+  marble.addColorStop(0.55, '#2b2731');
+  marble.addColorStop(0.7, '#08070a');
+  marble.addColorStop(1, '#1d1a22');
+  var gold = '#c9a24c';
+  poly(mirror([[-34, -5], [-34, 0], [-27, 0]]), marble, gold);
+  poly(mirror([[-27, 0], [-27, 3.5], [-21, 3.5]]), marble, gold);
+  poly(mirror([[-21, 3.5], [-21, 7], [-16, 7]]), marble, gold);
+  poly(mirror([[-11, 7], [-13, 40], [-9, 37], [-7, 47], [-3, 44], [0, 54]]), marble, gold);
+  poly(mirror([[-9, 19], [-9.5, 36], [-5, 41], [0, 48]]), 'rgba(0,0,0,.5)', 'rgba(217,180,90,.45)');
+  poly(mirror([[-16, 7], [-16, 23], [-10, 23], [-10, 7]]), marble, gold);
+  poly(mirror([[-10, 7], [-10, 16]]), marble, gold);
+  [-13, 13].forEach(function (x) { glow(X(x), Y(24.5), U * 4, 'rgba(255,220,140,.8)'); });
+  c.strokeStyle = 'rgba(235,225,200,.18)';
+  c.lineWidth = 1;
+  [[-25, 2, -12, 1], [8, 5, 19, 6], [-10, 36, -6, 24], [7, 40, 10, 28], [-15, 20, -11, 10]].forEach(function (v) {
+    c.beginPath();
+    c.moveTo(X(v[0]), Y(v[1]));
+    c.bezierCurveTo(X(v[0] + 4), Y(v[1] - 1), X(v[2] - 3), Y(v[3] + 4), X(v[2]), Y(v[3]));
+    c.stroke();
+  });
+  poly(mirror([[-9, -6], [-5, 7]]), 'rgba(70,8,16,.75)', 'rgba(217,180,90,.6)');
+
+  /* фигура на троне */
+  var robe = c.createLinearGradient(X(-9), 0, X(9), 0);
+  robe.addColorStop(0, '#04110b');
+  robe.addColorStop(0.5, '#123523');
+  robe.addColorStop(1, '#030c08');
+  poly(mirror([[-2, 30], [-7, 31], [-9, 23], [-13, 24.5], [-13, 22.5], [-8, 18], [-6, 19]]), robe, gold);
+  poly(mirror([[-6, 20], [-7.5, 14], [-7, 7], [-2.5, 7], [-1.5, 15]]), robe, gold);
+  c.beginPath();
+  c.arc(X(0), Y(34), 3.4 * U, 0, 6.29);
+  c.fillStyle = '#0c0a0c';
+  c.fill();
+  c.strokeStyle = gold;
+  c.stroke();
+  [-13, 13].forEach(function (x) {
+    glow(X(x), Y(24), U * (5 + Math.sin(t * 3)), 'rgba(' + col + ',.9)');
+  });
+}
+
+/* ===== ЗАДАНИЯ ===== */
+function nextGen(filter) {
+  var list = GEN.filter(filter);
+  var fresh = list.filter(function (g) { return !store.seen[g.n]; });
+  if (!fresh.length) {
+    list.forEach(function (g) { delete store.seen[g.n]; });
+    fresh = list;
+  }
+  var g = pick(fresh);
+  store.seen[g.n] = 1;
+  save();
+  return g;
+}
+function num(s) {
+  var p = s.replace(/−/g, '-').replace(/,$/, '').replace(',', '.').split('/');
+  if (p.length > 2 || p.some(function (x) { return x === '' || isNaN(Number(x)); })) return NaN;
+  return p.length === 2 ? Number(p[0]) / Number(p[1]) : Number(p[0]);
+}
+function check(text, a, prop) {
+  var s = text.trim();
+  var parts = /[\s;]/.test(s) ? s.split(/[\s;]+/) : (a.length > 1 ? s.split(',') : [s]);
+  var u = parts.filter(Boolean).map(num);
+  if (u.length !== a.length || u.some(function (x) { return !isFinite(x); })) return false;
+  if (!prop) return u.every(function (x, i) { return Math.abs(x - a[i]) < 0.006; });
+  if (!any(u)) return false;
+  return u.every(function (x, i) { return u.every(function (y, j) { return Math.abs(x * a[j] - y * a[i]) < 0.001; }); });
+}
+
+function taskCard(g, title, onWin) {
+  var t = g.f(), counted = false, peeked = false, won = false;
+  var c = el('div', 'card', '<div class="tag">' + (title ? title + ' · ' : '') + SEC[g.s] + ' · ' + g.n + '</div><p>' + t.q + '</p>');
+  var res = el('div'), sol = el('div', 'sol', t.sol);
+  sol.style.display = 'none';
+  function result(ok) {
+    if (!counted) { counted = true; store.all++; if (ok) store.ok++; save(); }
+    res.className = ok ? 'ok' : 'no';
+    res.textContent = ok ? '✔ Верно' : '✘ Неверно. Проверь знаки и попробуй ещё раз.';
+    if (ok && !won && !peeked) {
+      won = true;
+      c.classList.add('done');
+      if (onWin) onWin();
+    }
+  }
+  if (t.opts) {
+    var tries = 0;
+    t.opts.forEach(function (o, i) {
+      c.appendChild(btn(o, function () {
+        tries++;
+        if (onWin && tries > 1) return;
+        result(i === t.ans);
+      }));
+    });
+  } else {
+    var inp = el('input');
+    inp.placeholder = 'числа через пробел';
+    var go = function () { if (inp.value.trim()) result(check(inp.value, t.ans, g.prop)); };
+    inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    c.appendChild(inp);
+    c.appendChild(btn('Проверить', go));
+  }
+  c.appendChild(btn('Разбор', function () {
+    peeked = true;
+    if (!counted) { counted = true; store.all++; save(); }
+    sol.style.display = 'block';
+  }));
+  c.appendChild(res);
+  c.appendChild(sol);
+  return c;
+}
+
+function theoryCard(item, onWin) {
+  var c = el('div', 'card', '<div class="tag">Теория · вопрос ' + item.n + '</div><p><b>' + item.q + '</b></p><div class="dim">Сначала ответь вслух или на бумаге, потом открой образец и сравни честно.</div>');
+  var a = el('div', 'sol', item.a), res = el('div', 'dim'), shown = false, marked = false;
+  a.style.display = 'none';
+  function mark(known) {
+    if (!shown) { res.textContent = 'Сначала открой образец и сравни.'; return; }
+    store.th[item.n] = known ? 1 : 0;
+    save();
+    res.textContent = known ? 'Отмечено: знаю' : 'Отмечено: повторить';
+    if (!marked && known && onWin) { c.classList.add('done'); onWin(); }
+    marked = true;
+  }
+  c.appendChild(btn('Показать образец', function () { shown = true; a.style.display = 'block'; }));
+  c.appendChild(btn('Знаю', function () { mark(true); }));
+  c.appendChild(btn('Повторить', function () { mark(false); }));
+  c.appendChild(res);
+  c.appendChild(a);
+  return c;
+}
+function takeTheory(skip) {
+  var all = window.THEORY.filter(function (x) { return x.n !== skip; });
+  var weak = all.filter(function (x) { return !store.th[x.n]; });
+  return pick(weak.length && Math.random() < 0.75 ? weak : all);
+}
+
+function open(button) {
+  clearInterval(timer);
+  var o = document.getElementById('over');
+  if (o) o.remove();
+  main.innerHTML = '';
+  Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) { b.classList.remove('on'); });
+  if (button) button.classList.add('on');
+  window.scrollTo(0, 0);
+}
+function practice(filter) {
+  var box = el('div');
+  function show() {
+    box.innerHTML = '';
+    box.appendChild(taskCard(nextGen(filter)));
+    box.appendChild(btn('Следующая задача →', show, 'big'));
+  }
+  main.appendChild(box);
+  show();
+}
+function theory() {
+  if (!window.THEORY) {
+    main.appendChild(el('div', 'card', 'Не найден файл theory.js. Он должен лежать в той же папке.'));
+    return;
+  }
+  var box = el('div'), list = el('div', 'card', '<div class="tag">Выбери вопрос</div>');
+  function show(item) {
+    box.innerHTML = '';
+    box.appendChild(theoryCard(item));
+    box.appendChild(btn('Следующий вопрос →', function () { show(takeTheory(item.n)); }, 'big'));
+  }
+  window.THEORY.forEach(function (x) { list.appendChild(btn((store.th[x.n] ? '✔ ' : '') + x.n, function () { show(x); })); });
+  main.appendChild(list);
+  main.appendChild(box);
+  show(takeTheory());
+}
+
+function flash() {
+  var f = document.getElementById('flash');
+  f.className = '';
+  f.getBoundingClientRect();
+  f.className = 'go';
+}
+
+/* ===== ФИНАЛ: БОСС ПОВЕРЖЕН ===== */
+function finale(perfect, hits, spent) {
+  var old = document.getElementById('over');
+  if (old) old.remove();
+  var o = el('div'), cv = el('canvas'), box = el('div', 'final');
+  var boss = el('div', 'boss', 'БОСС · ЭКЗАМЕН<div class="bar"><div style="width:100%"></div></div>');
+  var start = performance.now(), sound = anthem(), strikes = 0, cx = cv.getContext('2d');
+  o.id = 'over';
+  var skip = btn('Пропустить ⏭', function () { start -= 9000; skip.remove(); });
+  skip.id = 'skip';
+  [cv, boss, box, skip].forEach(function (x) { o.appendChild(x); });
+  document.body.appendChild(o);
+  box.innerHTML = '<div class="seal">✔</div><h1>БОСС ПОВЕРЖЕН</h1><div>' + (perfect ? 'Восемь из восьми, без единого промаха.' : 'Экзамен сдан.') + '<br>Счёт ' + hits + ' из 8 · время ' + Math.floor(spent / 60) + ' мин ' + (spent % 60) + ' с</div>' + rankHtml();
+  box.appendChild(btn(perfect ? 'Завершить' : 'Продолжить до 8 из 8', function () { o.remove(); }, 'big'));
+  function frame(now) {
+    if (!document.body.contains(cv)) { if (sound) sound.disconnect(); return; }
+    var W = window.innerWidth, H = window.innerHeight, t = Math.max(0, (now - start) / 1000);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    /* три удара по боссу */
+    if (strikes < 3 && t > 1.6 + strikes * 1.2) {
+      strikes++;
+      boss.querySelector('.bar div').style.width = (100 - strikes * 100 / 3) + '%';
+      boom(sound);
+      flash();
+      if (strikes === 3) boss.style.opacity = 0;
+    }
+    var move = clamp((t - 4) / 4);
+    move = move * move * (3 - 2 * move);
+    var zoom = 1.3 - 0.5 * move, base = 1 - 0.38 * move;
+    var shake = 0;
+    for (var i = 0; i < 3; i++) {
+      var after = t - 1.6 - i * 1.2;
+      if (after > 0 && after < 0.4) shake = Math.sin(after * 70) * 12 * (1 - after / 0.4);
+    }
+    scene(cx, W, H, { t: t, dx: shake, zoom: zoom, base: base, grow: 0.25 + 0.75 * clamp((t - 4) / 6), gold: clamp((t - 4) / 4) });
+    /* волна света после последнего удара */
+    var wave = (t - 4) / 2;
+    if (wave > 0 && wave < 1) {
+      cx.beginPath();
+      cx.arc(W / 2, H * base - 24 * zoom * Math.min(H, W) / 112, wave * Math.max(W, H) * 0.8, 0, 6.29);
+      cx.strokeStyle = 'rgba(255,228,160,' + (1 - wave) + ')';
+      cx.lineWidth = 3 + 30 * (1 - wave);
+      cx.stroke();
+    }
+    if (t < 1.2) { cx.fillStyle = 'rgba(0,0,0,' + (1 - t / 1.2) + ')'; cx.fillRect(0, 0, W, H); }
+    if (t > 7.5) { box.classList.add('show'); skip.remove(); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ===== БИЛЕТ ===== */
+function ticket() {
+  var total = 8, goal = 6, hits = 0, left = 90 * 60, won = false;
+  main.appendChild(el('div', 'card', rankHtml()));
+  var rankBox = main.lastChild;
+  var head = el('div', 'card', '<div class="tag">Финал: экзаменационный билет</div><p>2 вопроса теории и 6 задач. Каждый верный ответ выращивает ветви древа за твоим троном. Нужно 6 верных из 8 за 90 минут. Открытый разбор не засчитывается.</p>');
+  var hp = el('div', 'bar', '<div></div>'), info = el('div');
+  head.appendChild(hp);
+  head.appendChild(info);
+  main.appendChild(head);
+  function draw() {
+    hp.firstChild.style.width = 100 * hits / total + '%';
+    var time = left > 0 ? '⏱ ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : '⏱ Время вышло';
+    info.textContent = (won ? 'Босс повержен' : 'Нити в руках') + ': ' + hits + ' из ' + total + ' · ' + time;
+  }
+  function hit() {
+    if (left <= 0 && !won) return;
+    hits++;
+    flash();
+    boom();
+    if (hits === goal && !won) {
+      won = true;
+      store.wins++;
+      save();
+      clearInterval(timer);
+      rankBox.innerHTML = rankHtml();
+      var spent = 90 * 60 - left;
+      setTimeout(function () { if (document.body.contains(head)) finale(false, goal, spent); }, 1500);
+    }
+    if (hits === total) {
+      store.perfect++;
+      save();
+      rankBox.innerHTML = rankHtml();
+      var all = 90 * 60 - left;
+      setTimeout(function () { if (document.body.contains(head)) finale(true, hits, all); }, 1600);
+    }
+    draw();
+  }
+  timer = setInterval(function () { left--; draw(); if (left <= 0) clearInterval(timer); }, 1000);
+  draw();
+  if (window.THEORY) {
+    var t1 = takeTheory(), t2 = takeTheory(t1.n);
+    main.appendChild(theoryCard(t1, hit));
+    main.appendChild(theoryCard(t2, hit));
+  } else {
+    main.appendChild(el('div', 'card', 'Не найден файл theory.js, без теории билет неполный.'));
+  }
+  var n = 1;
+  Object.keys(SEC).forEach(function (s) {
+    var list = GEN.filter(function (g) { return g.s === s; });
+    var first = pick(list), second = pick(list.filter(function (g) { return g !== first; }));
+    main.appendChild(taskCard(first, 'Задача ' + n++, hit));
+    main.appendChild(taskCard(second, 'Задача ' + n++, hit));
+  });
+  main.appendChild(btn('Новый билет', function () { open(bossBtn); ticket(); }, 'big'));
+}
+
+function item(text, fn) {
+  var b = btn(text, function () { open(b); fn(); });
+  nav.appendChild(b);
+  return b;
+}
+var bossBtn = item('⚜ Финальный босс', ticket);
+item('📜 Теория', theory);
+item('🎲 Все задачи вперемешку', function () { practice(function () { return true; }); });
+Object.keys(SEC).forEach(function (s) {
+  nav.appendChild(el('h4', '', SEC[s]));
+  item('Весь раздел', function () { practice(function (g) { return g.s === s; }); });
+  GEN.forEach(function (g) {
+    if (g.s === s) item(g.n, function () { practice(function (x) { return x === g; }); });
+  });
+});
+
+/* ===== КНОПКИ В ШАПКЕ ===== */
+var fsb = document.getElementById('fsb');
+function isFull() { return document.fullscreenElement || document.webkitFullscreenElement; }
+function goFull() {
+  var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (f) f.call(e); else fsb.textContent = 'Браузер не поддерживает';
+}
+fsb.onclick = function () {
+  if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else goFull();
+};
+function fsLabel() { fsb.textContent = isFull() ? '✕ Выйти из экрана' : '⛶ На весь экран'; measure(); }
+document.addEventListener('fullscreenchange', fsLabel);
+document.addEventListener('webkitfullscreenchange', fsLabel);
+document.getElementById('snd').onclick = function () {
+  muted = !muted;
+  this.textContent = muted ? '🔇 Звук' : '🔊 Звук';
+  if (ac) { if (muted) ac.suspend(); else ac.resume(); }
+};
+document.getElementById('rst').onclick = function () {
+  if (!confirm('Обнулить ранг, победы, статистику задач и отметки по теории? Вернуть будет нельзя.')) return;
+  try { localStorage.removeItem('exam-train'); } catch (e) {}
+  location.reload();
+};
+
+/* ===== ТРОН НА ФОНЕ И ЗОЛОТАЯ ПЫЛЬ ===== */
+(function () {
+  var bg = document.getElementById('bg'), b = bg.getContext('2d');
+  var dc = document.getElementById('dust'), d = dc.getContext('2d');
+  var on = store.fx !== false, grow = 0.3, gold = 0, last = 0;
+  function resize() {
+    bg.width = dc.width = window.innerWidth;
+    bg.height = dc.height = window.innerHeight;
+    drawHall();
+    last = 0;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  var drops = [];
+  for (var i = 0; i < 90; i++) drops.push({ x: Math.random(), y: Math.random(), v: 0.0002 + Math.random() * 0.0007, z: 0.6 + Math.random() * 2.2, p: Math.random() * 6 });
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var t = now / 1000;
+    d.clearRect(0, 0, dc.width, dc.height);
+    if (document.getElementById('over')) return;
+    if (on) drops.forEach(function (q) {
+      q.y -= q.v;
+      if (q.y < -0.02) { q.y = 1.02; q.x = Math.random(); }
+      d.fillStyle = 'rgba(246,215,130,' + (0.25 + 0.4 * Math.max(0, Math.sin(t * 2 + q.p))) + ')';
+      d.beginPath();
+      d.arc(q.x * dc.width + Math.sin(t * 0.5 + q.p) * 18, q.y * dc.height, q.z, 0, 6.29);
+      d.fill();
+    });
+    if (now - last < 33) return;
+    last = now;
+    var done = Math.min(8, main.querySelectorAll('.card.done').length);
+    grow += (0.3 + 0.7 * done / 8 - grow) * 0.05;
+    gold += (Math.min(1, done / 6) - gold) * 0.05;
+    scene(b, bg.width, bg.height, { t: t, grow: grow, gold: gold, dx: bg.width > 800 ? 146 : 0 });
+  }
+  requestAnimationFrame(frame);
+  document.getElementById('fxb').onclick = function () { on = !on; store.fx = on; save(); };
+})();
+
+/* ===== ВСТУПЛЕНИЕ ===== */
+stats();
+(function () {
+  if (location.hash === '#final') { open(bossBtn); ticket(); finale(true, 8, 1234); return; }
+  var intro = el('div', '', '<p>Три курса позади.</p><p style="animation-delay:1.3s">Остался последний экзамен.</p><p style="animation-delay:2.6s">В конце пути тебя ждёт трон.</p>');
+  intro.id = 'intro';
+  intro.appendChild(btn('⚜ Войти в тронный зал', function () {
+    this.disabled = true;
+    goFull();
+    boom();
+    intro.style.opacity = 0;
+    setTimeout(function () { intro.remove(); open(bossBtn); ticket(); }, 1500);
+  }, 'big'));
+  document.body.appendChild(intro);
+})();
+</script>
+</body>
+</html>
