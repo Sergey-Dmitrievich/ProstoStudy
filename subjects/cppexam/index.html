@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Экзамен по информатике: Ядро</title>
+<style>
+:root{--c:#4fd1c5;--light:#b6f1ea;--line:rgba(79,209,197,.3)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#040a0b;color:#e8f1f0;font:18px/1.55 'Segoe UI',system-ui,sans-serif}
+#bg{position:fixed;left:0;top:0;z-index:0;pointer-events:none}
+header{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:10px 22px;background:rgba(4,12,13,.94);border-bottom:1px solid var(--c)}
+.brand{font:700 22px Consolas,monospace;letter-spacing:6px;color:var(--light)}
+header a{color:var(--c);text-decoration:none}
+.layout{position:relative;z-index:1;display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;max-width:1180px;margin:0 auto;padding:22px}
+nav,.card{border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+nav{padding:14px;align-self:start;background:rgba(6,16,17,.86);position:sticky;top:80px;max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#256a64 transparent}
+nav h4{margin:18px 6px 6px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--c)}
+nav button{display:block;width:100%;text-align:left;margin:1px 0;border-color:transparent;background:transparent;padding:4px 10px;font-size:16px}
+.card{padding:20px 24px;margin-bottom:18px;background:rgba(6,16,17,.82);animation:rise .7s both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.card.done{border-color:var(--light);box-shadow:0 0 30px rgba(79,209,197,.35)}
+.tag{font:14px Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--c)}
+button{background:rgba(3,10,11,.6);color:#e8f1f0;border:1px solid var(--line);border-radius:7px;padding:8px 16px;margin:4px 6px 4px 0;font:inherit;cursor:pointer;transition:.2s}
+button:hover{border-color:var(--light);color:var(--light)}
+nav button.on{background:rgba(79,209,197,.18);border-color:var(--c);color:var(--light)}
+button.big{background:linear-gradient(135deg,#8ee8de,#23877f);border-color:var(--light);color:#04110f;font-weight:700}
+button.big:hover{color:#000;box-shadow:0 0 22px rgba(79,209,197,.5)}
+input{background:#020708;color:#fff;border:1px solid var(--line);border-radius:7px;padding:9px 12px;font:inherit;width:300px;max-width:100%;margin-right:6px}
+input:focus{outline:none;border-color:var(--light)}
+.sol{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+pre{background:#020708;border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow:auto;font:16px/1.45 Consolas,monospace}
+.flow{overflow:auto;text-align:center;background:#020708;border:1px solid var(--line);border-radius:8px;padding:10px}
+.flow svg{max-width:100%;height:auto}
+.ok{color:#8fe0a8}.no{color:#ff9a9a}.dim{opacity:.75;font-size:16px}
+.bar{height:9px;border:1px solid var(--line);border-radius:5px;background:#020708;margin:8px 0;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,#1c6d66,#9ff0e6);transition:width .6s}
+#intro{position:fixed;inset:0;z-index:25;background:#020607;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:opacity 1.4s}
+#intro p{font:clamp(22px,4vw,38px) Consolas,monospace;color:var(--light);margin:8px;animation:rise 1.6s both}
+#over{position:fixed;inset:0;z-index:20;background:#020607;overflow:hidden}
+.boss{position:absolute;left:50%;top:7vh;transform:translateX(-50%);width:min(520px,86vw);text-align:center;letter-spacing:5px;color:#ff9a9a;transition:opacity 1.2s}
+.boss .bar{height:13px;border-color:#7a2a2a}
+.boss .bar div{background:linear-gradient(90deg,#5a0d14,#e0525c)}
+.final{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);width:min(560px,94vw);max-height:44vh;overflow:auto;text-align:center;padding:12px 24px;border:1px solid var(--c);border-radius:12px;background:rgba(4,14,15,.88);opacity:0;visibility:hidden;transition:opacity 1.6s}
+.final.show{opacity:1;visibility:visible}
+.final h1{margin:4px 0;font:700 clamp(26px,4vw,40px) Consolas,monospace;color:var(--light);letter-spacing:4px}
+@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr);padding:12px}nav{position:static;max-height:32vh}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<header>
+  <div class="brand">&lt;ЭКЗАМЕН/&gt;</div>
+  <div id="stat" class="dim"></div>
+  <div><button id="fsb">⛶ На весь экран</button><button id="snd">🔊 Звук</button><button id="rst">↺ Сброс прогресса</button> <a href="../../index.html">← На главную</a></div>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+
+<script src="theory.js"></script>
+<script>
+function r(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(a) { return a[r(0, a.length - 1)]; }
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function round4(x) { return Math.round(x * 10000) / 10000; }
+function clamp(x) { return Math.max(0, Math.min(1, x)); }
+function fact(n) { var f = 1; for (var i = 2; i <= n; i++) f *= i; return f; }
+function digits(n) { return String(n).split('').map(Number); }
+function total(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
+function program(body, math) {
+  return ['#include <iostream>'].concat(math ? ['#include <cmath>'] : [], ['using namespace std;', '', 'int main() {'], body.map(function (l) { return '    ' + l; }), ['    return 0;', '}']).join('\n');
+}
+
+/* ===== БЛОК-СХЕМЫ ===== */
+var flowId = 0;
+function flowSvg(list) {
+  var id = 'ar' + (++flowId);
+  function path(pts, arrow) {
+    return '<polyline points="' + pts.map(function (p) { return p.join(','); }).join(' ') + '" fill="none" stroke="#7fbdb6" stroke-width="1.6"' + (arrow ? ' marker-end="url(#' + id + ')"' : '') + '/>';
+  }
+  function text(x, y, s, anchor) {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" font-family="Consolas,monospace" font-size="13" fill="#e8f1f0">' + esc(s) + '</text>';
+  }
+  function shape(kind, x, y, s) {
+    var st = ' fill="#0d2628" stroke="#4fd1c5" stroke-width="1.6"';
+    function poly(p) { return '<polygon points="' + p + '"' + st + '/>'; }
+    if (kind === 'oval') return '<rect x="' + (x - 70) + '" y="' + y + '" width="140" height="40" rx="20"' + st + '/>' + text(x, y + 25, s);
+    if (kind === 'rect') return '<rect x="' + (x - 110) + '" y="' + y + '" width="220" height="44"' + st + '/>' + text(x, y + 27, s);
+    if (kind === 'io') return poly([(x - 96) + ',' + y, (x + 115) + ',' + y, (x + 96) + ',' + (y + 44), (x - 115) + ',' + (y + 44)].join(' ')) + text(x, y + 27, s);
+    if (kind === 'hex') return poly([(x - 110) + ',' + (y + 24), (x - 88) + ',' + y, (x + 88) + ',' + y, (x + 110) + ',' + (y + 24), (x + 88) + ',' + (y + 48), (x - 88) + ',' + (y + 48)].join(' ')) + text(x, y + 29, s);
+    return poly([x + ',' + y, (x + 110) + ',' + (y + 32), x + ',' + (y + 64), (x - 110) + ',' + (y + 32)].join(' ')) + text(x, y + 37, s);
+  }
+  function seq(items) {
+    var parts = items.map(make), l = 0, rt = 0, h = 0;
+    parts.forEach(function (p, i) { l = Math.max(l, p.l); rt = Math.max(rt, p.r); h += p.h + (i ? 24 : 0); });
+    return { l: l, r: rt, h: h, draw: function (x, y) {
+      var s = '';
+      parts.forEach(function (p, i) {
+        if (i) { s += path([[x, y], [x, y + 24]], true); y += 24; }
+        s += p.draw(x, y);
+        y += p.h;
+      });
+      return s;
+    } };
+  }
+  function make(n) {
+    var k = n[0];
+    if (k === 'for' || k === 'while') {
+      var body = seq(n[2]), side = Math.max(body.l, body.r, 115) + 24;
+      var head = k === 'for' ? 48 : 64, mid = head / 2, top = head + 24;
+      return { l: side + 8, r: side + 8, h: top + body.h + 48, draw: function (x, y) {
+        var end = y + top + body.h;
+        var s = shape(k === 'for' ? 'hex' : 'dia', x, y, n[1]) + path([[x, y + head], [x, y + top]], body.h > 0) + body.draw(x, y + top);
+        s += path([[x, end], [x, end + 14], [x - side, end + 14], [x - side, y + mid], [x - 110, y + mid]], true);
+        s += path([[x + 110, y + mid], [x + side, y + mid], [x + side, end + 30], [x, end + 30], [x, end + 48]]);
+        if (k === 'while') s += text(x + 10, y + head + 16, 'Да', 'start') + text(x + 114, y + mid - 7, 'Нет', 'start');
+        return s;
+      } };
+    }
+    if (k === 'do') {
+      var b = seq(n[1]), w = Math.max(b.l, b.r, 115) + 30;
+      return { l: w + 8, r: Math.max(b.r, 115), h: b.h + 128, draw: function (x, y) {
+        var d = y + 20 + b.h + 24;
+        var s = path([[x, y], [x, y + 20]], true) + b.draw(x, y + 20) + path([[x, y + 20 + b.h], [x, d]], true) + shape('dia', x, d, n[2]);
+        s += path([[x - 110, d + 32], [x - w, d + 32], [x - w, y + 8], [x - 2, y + 8]], true);
+        s += path([[x, d + 64], [x, d + 84]]);
+        return s + text(x - 114, d + 25, 'Да', 'end') + text(x + 10, d + 80, 'Нет', 'start');
+      } };
+    }
+    if (k === 'if') {
+      var yes = seq(n[2]), no = seq(n[3] || []);
+      var dy = Math.max(145, yes.l + 16), dn = Math.max(145, no.r + 16), high = Math.max(yes.h, no.h);
+      return { l: dn + Math.max(no.l, 10), r: dy + Math.max(yes.r, 10), h: 80 + high + 30, draw: function (x, y) {
+        var top = y + 80, m = top + high + 18;
+        var s = shape('dia', x, y, n[1]);
+        s += path([[x + 110, y + 32], [x + dy, y + 32], [x + dy, top]], yes.h > 0) + yes.draw(x + dy, top);
+        s += path([[x - 110, y + 32], [x - dn, y + 32], [x - dn, top]], no.h > 0) + no.draw(x - dn, top);
+        s += path([[x + dy, top + yes.h], [x + dy, m], [x, m]]) + path([[x - dn, top + no.h], [x - dn, m], [x, m], [x, m + 12]]);
+        return s + text(x + 114, y + 25, 'Да', 'start') + text(x - 114, y + 25, 'Нет', 'end');
+      } };
+    }
+    var ht = k === 'oval' ? 40 : 44;
+    return { l: 115, r: 115, h: ht, draw: function (x, y) { return shape(k, x, y, n[1]); } };
+  }
+  var all = seq([['oval', 'Начало']].concat(list, [['oval', 'Конец']]));
+  var W = all.l + all.r + 30, H = all.h + 20;
+  return '<div class="flow"><svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs><marker id="' + id + '" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#9ff0e6"/></marker></defs>' + all.draw(all.l + 15, 10) + '</svg></div>';
+}
+
+/* ===== ПРАКТИЧЕСКИЕ ЗАДАЧИ ===== */
+var GEN = [];
+function G(s, n, f) { GEN.push({ s: s, n: n, f: f }); }
+
+G('N', 'Что выведет программа (for ;)', function () {
+  var a = r(1, 4), L = r(7, 15);
+  return { q: 'Нарисуй блок-схему и определи, что выведет фрагмент:<pre>' + esc('for (y = ' + a + '; (x = y) < ' + L + '; y++);\nprintf("%d %d", x, y);') + '</pre>Введи два числа.', ans: [L, L],
+    how: 'Точка с запятой после for: тело пустое. На каждой проверке x получает значение y. Когда y = ' + L + ', x тоже становится ' + L + ', условие ложно, цикл кончается.',
+    code: ['#include <cstdio>', '', 'int main() {', '    int x, y;', '    for (y = ' + a + '; (x = y) < ' + L + '; y++);', '    printf("%d %d", x, y);', '    return 0;', '}'].join('\n'),
+    flow: [['for', 'y=' + a + '; (x=y)<' + L + '; y++', []], ['io', 'Вывод x, y']] };
+});
+G('N', 'Куб суммы цифр и квадрат числа', function () {
+  var n = pick([27, r(12, 99), r(12, 99)]), s = total(digits(n));
+  return { q: 'Дано натуральное n. Верно ли, что куб суммы его цифр равен n²? Проверь при n = <b>' + n + '</b>. Введи два числа: куб суммы цифр и n².', ans: [s * s * s, n * n],
+    how: 'Цифры берём через % 10 и отбрасываем через / 10. Копию m тратим, а n сохраняем. Ответ программы: ' + (s * s * s === n * n ? 'да' : 'нет') + '.',
+    code: program(['int n, m, s = 0;', 'cin >> n;', 'm = n;', 'while (m > 0) {', '    s += m % 10;', '    m /= 10;', '}', 'cout << s * s * s << " " << n * n << endl;', 'if (s * s * s == n * n) cout << "YES";', 'else cout << "NO";']),
+    flow: [['io', 'Ввод n'], ['rect', 'm = n; s = 0'], ['while', 'm > 0', [['rect', 's = s + m % 10'], ['rect', 'm = m / 10']]], ['if', 's*s*s == n*n', [['io', 'Вывод YES']], [['io', 'Вывод NO']]]] };
+});
+G('N', 'Сумма и количество цифр', function () {
+  var n = r(10000, 999999), d = digits(n);
+  return { q: 'Найди сумму и количество цифр числа n = <b>' + n + '</b>. Введи два числа.', ans: [total(d), d.length],
+    how: 'Пока число больше нуля: берём последнюю цифру, прибавляем, увеличиваем счётчик, отбрасываем цифру.',
+    code: program(['int n, s = 0, k = 0;', 'cin >> n;', 'while (n > 0) {', '    s += n % 10;', '    k++;', '    n /= 10;', '}', 'cout << s << " " << k;']),
+    flow: [['io', 'Ввод n'], ['rect', 's = 0; k = 0'], ['while', 'n > 0', [['rect', 's = s + n % 10'], ['rect', 'k = k + 1'], ['rect', 'n = n / 10']]], ['io', 'Вывод s, k']] };
+});
+G('N', 'Число наоборот', function () {
+  var n = r(1000, 9999) * 10 + r(1, 9), res = Number(String(n).split('').reverse().join(''));
+  return { q: 'Переверни число n = <b>' + n + '</b> (цифры в обратном порядке).', ans: [res],
+    how: 'Каждый раз сдвигаем результат на разряд влево (умножаем на 10) и добавляем очередную цифру.',
+    code: program(['int n, res = 0;', 'cin >> n;', 'while (n > 0) {', '    res = res * 10 + n % 10;', '    n /= 10;', '}', 'cout << res;']),
+    flow: [['io', 'Ввод n'], ['rect', 'res = 0'], ['while', 'n > 0', [['rect', 'res = res*10 + n%10'], ['rect', 'n = n / 10']]], ['io', 'Вывод res']] };
+});
+G('N', 'Наибольшая цифра', function () {
+  var n = r(10000, 999999);
+  return { q: 'Найди наибольшую цифру числа n = <b>' + n + '</b>.', ans: [Math.max.apply(null, digits(n))],
+    how: 'Держим лучший результат в mx и заменяем, когда встретили цифру больше.',
+    code: program(['int n, mx = 0;', 'cin >> n;', 'while (n > 0) {', '    if (n % 10 > mx) mx = n % 10;', '    n /= 10;', '}', 'cout << mx;']),
+    flow: [['io', 'Ввод n'], ['rect', 'mx = 0'], ['while', 'n > 0', [['if', 'n % 10 > mx', [['rect', 'mx = n % 10']]], ['rect', 'n = n / 10']]], ['io', 'Вывод mx']] };
+});
+G('N', 'Делители числа', function () {
+  var n = r(12, 100), s = 0, k = 0;
+  for (var d = 1; d <= n; d++) if (n % d === 0) { s += d; k++; }
+  return { q: 'Найди сумму и количество делителей числа n = <b>' + n + '</b>. Введи два числа.', ans: [s, k],
+    how: 'Перебираем все d от 1 до n. Делитель тот, при котором остаток равен 0.',
+    code: program(['int n, s = 0, k = 0;', 'cin >> n;', 'for (int d = 1; d <= n; d++) {', '    if (n % d == 0) {', '        s += d;', '        k++;', '    }', '}', 'cout << s << " " << k;']),
+    flow: [['io', 'Ввод n'], ['rect', 's = 0; k = 0'], ['for', 'd = 1; d <= n; d++', [['if', 'n % d == 0', [['rect', 's = s + d'], ['rect', 'k = k + 1']]]]], ['io', 'Вывод s, k']] };
+});
+G('N', 'Простые числа на отрезке', function () {
+  var a = r(2, 20), b = a + r(20, 50), c = 0;
+  for (var n = a; n <= b; n++) { var k = 0; for (var d = 1; d <= n; d++) if (n % d === 0) k++; if (k === 2) c++; }
+  return { q: 'Сколько простых чисел на отрезке от <b>' + a + '</b> до <b>' + b + '</b>?', ans: [c],
+    how: 'У простого числа ровно два делителя: 1 и оно само. Внешний цикл перебирает числа, внутренний считает делители.',
+    code: program(['int a, b, c = 0;', 'cin >> a >> b;', 'for (int n = a; n <= b; n++) {', '    int k = 0;', '    for (int d = 1; d <= n; d++)', '        if (n % d == 0) k++;', '    if (k == 2) c++;', '}', 'cout << c;']),
+    flow: [['io', 'Ввод a, b'], ['rect', 'c = 0'], ['for', 'n = a; n <= b; n++', [['rect', 'k = 0'], ['for', 'd = 1; d <= n; d++', [['if', 'n % d == 0', [['rect', 'k = k + 1']]]]], ['if', 'k == 2', [['rect', 'c = c + 1']]]]], ['io', 'Вывод c']] };
+});
+G('N', 'Високосные годы', function () {
+  var a = r(1890, 2000), b = a + r(30, 130), c = 0;
+  for (var y = a; y <= b; y++) if ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) c++;
+  return { q: 'Сколько високосных лет с <b>' + a + '</b> по <b>' + b + '</b> включительно?', ans: [c],
+    how: 'Год високосный, если делится на 4 и не делится на 100, или делится на 400.',
+    code: program(['int a, b, c = 0;', 'cin >> a >> b;', 'for (int y = a; y <= b; y++) {', '    if ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0)', '        c++;', '}', 'cout << c;']),
+    flow: [['io', 'Ввод a, b'], ['rect', 'c = 0'], ['for', 'y = a; y <= b; y++', [['if', 'y - високосный', [['rect', 'c = c + 1']]]]], ['io', 'Вывод c']] };
+});
+G('N', 'НОД по алгоритму Евклида', function () {
+  var g = r(3, 25), a = g * r(5, 20), b = g * r(5, 20), x = a, y = b;
+  while (y) { var t = x % y; x = y; y = t; }
+  return { q: 'Найди НОД чисел <b>' + a + '</b> и <b>' + b + '</b>.', ans: [x],
+    how: 'Пока второе число не ноль: заменяем пару (a, b) на (b, остаток от a : b).',
+    code: program(['int a, b;', 'cin >> a >> b;', 'while (b != 0) {', '    int t = a % b;', '    a = b;', '    b = t;', '}', 'cout << a;']),
+    flow: [['io', 'Ввод a, b'], ['while', 'b != 0', [['rect', 't = a % b'], ['rect', 'a = b'], ['rect', 'b = t']]], ['io', 'Вывод a']] };
+});
+G('N', 'Кусочная функция (ветвление)', function () {
+  var k = r(2, 5), m = r(1, 9), p = r(3, 7);
+  var xs = [-r(1, 6), r(0, p), p + r(1, 6)];
+  return { q: 'y = x², если x &lt; 0;<br>y = ' + k + 'x + ' + m + ', если 0 ≤ x ≤ ' + p + ';<br>y = x − ' + m + ', если x &gt; ' + p + '.<br>Найди y при x = <b>' + xs.join('</b>, <b>') + '</b>. Введи три числа.', ans: [xs[0] * xs[0], k * xs[1] + m, xs[2] - m],
+    how: 'Сначала отсекаем x &lt; 0. Если не подошло, то x уже не отрицательный и достаточно проверить x ≤ ' + p + '.',
+    code: program(['double x, y;', 'cin >> x;', 'if (x < 0) y = x * x;', 'else if (x <= ' + p + ') y = ' + k + ' * x + ' + m + ';', 'else y = x - ' + m + ';', 'cout << y;']),
+    flow: [['io', 'Ввод x'], ['if', 'x < 0', [['rect', 'y = x * x']], [['if', 'x <= ' + p, [['rect', 'y = ' + k + '*x + ' + m]], [['rect', 'y = x - ' + m]]]]], ['io', 'Вывод y']] };
+});
+G('N', 'Квадратное уравнение', function () {
+  var x1 = r(-8, 3), x2 = x1 + r(1, 7), a = r(1, 3), b = -a * (x1 + x2), c = a * x1 * x2;
+  return { q: 'Реши уравнение ax² + bx + c = 0 при a = <b>' + a + '</b>, b = <b>' + b + '</b>, c = <b>' + c + '</b>. Введи корни: сначала меньший.', ans: [x1, x2],
+    how: 'Считаем D = b² − 4ac и по его знаку выбираем ветку. Здесь D = ' + (b * b - 4 * a * c) + '. Считаем, что a не равно нулю и положительно.',
+    code: program(['double a, b, c;', 'cin >> a >> b >> c;', 'double d = b * b - 4 * a * c;', 'if (d < 0) cout << "net korney";', 'else if (d == 0) cout << -b / (2 * a);', 'else cout << (-b - sqrt(d)) / (2 * a) << " "', '          << (-b + sqrt(d)) / (2 * a);'], true),
+    flow: [['io', 'Ввод a, b, c'], ['rect', 'd = b*b - 4*a*c'], ['if', 'd < 0', [['io', 'Вывод: нет корней']], [['if', 'd == 0', [['io', 'Вывод -b/(2a)']], [['io', 'Вывод x1, x2']]]]]] };
+});
+
+G('S', 'Ряд x − x³/3! + x⁵/5! − …', function () {
+  var x = pick([0.5, 1, 1.5, 2, 3]), N = pick([7, 9, 11, 13]), t = x, s = x;
+  for (var i = 3; i <= N; i += 2) { t = -t * x * x / ((i - 1) * i); s += t; }
+  return { q: 'Вычисли S = x − x³/3! + x⁵/5! − … до члена с x в степени <b>' + N + '</b> при x = <b>' + x + '</b>. Ответ с 4 знаками.', ans: [round4(s)],
+    how: 'Каждый следующий член получается из предыдущего: t = −t · x² / ((i − 1) · i). Факториалы и степени заново не считаем.',
+    code: program(['double x, t, s;', 'cin >> x;', 't = x;', 's = x;', 'for (int i = 3; i <= ' + N + '; i += 2) {', '    t = -t * x * x / ((i - 1) * i);', '    s += t;', '}', 'cout << s;']),
+    flow: [['io', 'Ввод x'], ['rect', 't = x; s = x'], ['for', 'i = 3; i <= ' + N + '; i += 2', [['rect', 't = -t*x*x/((i-1)*i)'], ['rect', 's = s + t']]], ['io', 'Вывод s']] };
+});
+G('S', 'Сумма 1 + x + x²/2! + …', function () {
+  var x = pick([0.5, 1, 1.5, 2]), n = r(4, 8), s = 1, t = 1;
+  for (var i = 1; i <= n; i++) { t = t * x / i; s += t; }
+  return { q: 'Вычисли S = 1 + x + x²/2! + … + xⁿ/n! при x = <b>' + x + '</b>, n = <b>' + n + '</b>. Ответ с 4 знаками.', ans: [round4(s)],
+    how: 'Следующий член равен предыдущему, умноженному на x и делённому на i.',
+    code: program(['double x, t = 1, s = 1;', 'int n;', 'cin >> x >> n;', 'for (int i = 1; i <= n; i++) {', '    t = t * x / i;', '    s += t;', '}', 'cout << s;']),
+    flow: [['io', 'Ввод x, n'], ['rect', 't = 1; s = 1'], ['for', 'i = 1; i <= n; i++', [['rect', 't = t * x / i'], ['rect', 's = s + t']]], ['io', 'Вывод s']] };
+});
+G('S', 'Ряд косинуса с точностью eps', function () {
+  var x = pick([0.5, 1, 1.5, 2]), t = 1, s = 1, k = 0;
+  do { k++; t = -t * x * x / ((2 * k - 1) * (2 * k)); s += t; } while (Math.abs(t) >= 0.0001);
+  return { q: 'Вычисли S = 1 − x²/2! + x⁴/4! − … при x = <b>' + x + '</b>. Прибавляй члены, пока модуль очередного не станет меньше 0.0001 (он тоже входит в сумму). Ответ с 4 знаками.', ans: [round4(s)],
+    how: 'Число повторений заранее неизвестно, поэтому берём do…while.',
+    code: program(['double x, t = 1, s = 1, eps = 0.0001;', 'int k = 0;', 'cin >> x;', 'do {', '    k++;', '    t = -t * x * x / ((2 * k - 1) * (2 * k));', '    s += t;', '} while (fabs(t) >= eps);', 'cout << s;'], true),
+    flow: [['io', 'Ввод x'], ['rect', 't = 1; s = 1; k = 0'], ['do', [['rect', 'k = k + 1'], ['rect', 't=-t*x*x/((2k-1)*2k)'], ['rect', 's = s + t']], '|t| >= eps'], ['io', 'Вывод s']] };
+});
+G('S', 'Сумма факториалов', function () {
+  var n = r(4, 9), s = 0;
+  for (var i = 1; i <= n; i++) s += fact(i);
+  return { q: 'Вычисли 1! + 2! + … + n! при n = <b>' + n + '</b>.', ans: [s],
+    how: 'Факториал накапливаем: f = f · i, и сразу прибавляем к сумме.',
+    code: program(['int n, f = 1, s = 0;', 'cin >> n;', 'for (int i = 1; i <= n; i++) {', '    f *= i;', '    s += f;', '}', 'cout << s;']),
+    flow: [['io', 'Ввод n'], ['rect', 'f = 1; s = 0'], ['for', 'i = 1; i <= n; i++', [['rect', 'f = f * i'], ['rect', 's = s + f']]], ['io', 'Вывод s']] };
+});
+G('S', 'Сумма 1/i²', function () {
+  var n = r(5, 30), s = 0;
+  for (var i = 1; i <= n; i++) s += 1 / (i * i);
+  return { q: 'Вычисли S = 1/1² + 1/2² + … + 1/n² при n = <b>' + n + '</b>. Ответ с 4 знаками.', ans: [round4(s)],
+    how: 'Пиши 1.0, а не 1: иначе целочисленное деление даст нули.',
+    code: program(['int n;', 'double s = 0;', 'cin >> n;', 'for (int i = 1; i <= n; i++)', '    s += 1.0 / (i * i);', 'cout << s;']),
+    flow: [['io', 'Ввод n'], ['rect', 's = 0'], ['for', 'i = 1; i <= n; i++', [['rect', 's = s + 1.0/(i*i)']]], ['io', 'Вывод s']] };
+});
+G('S', 'Произведение (1 + 1/i²)', function () {
+  var n = r(4, 15), p = 1;
+  for (var i = 1; i <= n; i++) p *= 1 + 1 / (i * i);
+  return { q: 'Вычисли произведение (1 + 1/1²)(1 + 1/2²)…(1 + 1/n²) при n = <b>' + n + '</b>. Ответ с 4 знаками.', ans: [round4(p)],
+    how: 'Для произведения начальное значение 1, а не 0.',
+    code: program(['int n;', 'double p = 1;', 'cin >> n;', 'for (int i = 1; i <= n; i++)', '    p *= 1 + 1.0 / (i * i);', 'cout << p;']),
+    flow: [['io', 'Ввод n'], ['rect', 'p = 1'], ['for', 'i = 1; i <= n; i++', [['rect', 'p = p*(1 + 1.0/(i*i))']]], ['io', 'Вывод p']] };
+});
+G('S', 'Знакочередующийся ряд 1 − 1/3 + 1/5', function () {
+  var n = r(4, 20), s = 0;
+  for (var i = 0; i < n; i++) s += (i % 2 ? -1 : 1) / (2 * i + 1);
+  return { q: 'Сложи первые <b>' + n + '</b> членов ряда 1 − 1/3 + 1/5 − 1/7 + … Ответ с 4 знаками.', ans: [round4(s)],
+    how: 'Знак храним в переменной z и переворачиваем на каждом шаге.',
+    code: program(['int n, z = 1;', 'double s = 0;', 'cin >> n;', 'for (int i = 0; i < n; i++) {', '    s += z * 1.0 / (2 * i + 1);', '    z = -z;', '}', 'cout << s;']),
+    flow: [['io', 'Ввод n'], ['rect', 's = 0; z = 1'], ['for', 'i = 0; i < n; i++', [['rect', 's = s + z*1.0/(2*i+1)'], ['rect', 'z = -z']]], ['io', 'Вывод s']] };
+});
+G('S', 'Квадратные корни от 2 до 100 с точностью eps', function () {
+  var a = r(2, 50), b = r(51, 100);
+  return { q: 'Вычисли корни из всех x от 2 до 100 по формуле aₙ = (aₙ₋₁ + x / aₙ₋₁) / 2, a₀ = 1, пока |aₙ − aₙ₋₁| ≥ 0.0001. Введи корни, которые программа выдала для x = <b>' + a + '</b> и x = <b>' + b + '</b>.', ans: [round4(Math.sqrt(a)), round4(Math.sqrt(b))],
+    how: 'Внешний цикл перебирает x, внутренний уточняет корень. Начальное значение a = 1 задаётся заново для каждого x.',
+    code: program(['double eps = 0.0001;', 'for (int x = 2; x <= 100; x++) {', '    double a = 1, b;', '    do {', '        b = a;', '        a = (b + x / b) / 2;', '    } while (fabs(a - b) >= eps);', '    cout << x << " " << a << endl;', '}'], true),
+    flow: [['for', 'x = 2; x <= 100; x++', [['rect', 'a = 1'], ['do', [['rect', 'b = a'], ['rect', 'a = (b + x/b)/2']], '|a - b| >= eps'], ['io', 'Вывод x, a']]]] };
+});
+
+/* ===== ПРОГРЕСС ===== */
+var SEC = { N: 'Числа, ветвления, циклы', S: 'Суммы, ряды, корни' };
+var RANKS = [[0, 'Бит'], [1, 'Байт'], [2, 'Килобайт'], [4, 'Мегабайт'], [6, 'Гигабайт'], [8, 'Терабайт'], [10, 'Ядро']];
+var KEY = 'exam-info', store = {};
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+store.ok = store.ok || 0;
+store.all = store.all || 0;
+store.th = store.th || {};
+store.seen = store.seen || {};
+store.wins = store.wins || 0;
+store.perfect = store.perfect || 0;
+
+function rankNow() {
+  var i = 0;
+  while (i + 1 < RANKS.length && store.wins >= RANKS[i + 1][0]) i++;
+  return { name: RANKS[i][1], next: RANKS[i + 1] };
+}
+function rankHtml() {
+  var k = rankNow();
+  return '<div class="tag">Ранг: ' + k.name + '</div><div class="bar"><div style="width:' + Math.min(100, store.wins * 10) + '%"></div></div><div class="dim">Выиграно билетов: ' + store.wins + ', идеальных: ' + store.perfect + (k.next ? ' · до ранга «' + k.next[1] + '» побед: ' + (k.next[0] - store.wins) : ' · высший ранг взят') + '</div>';
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  stats();
+}
+function stats() {
+  var known = Object.keys(store.th).filter(function (k) { return store.th[k]; }).length;
+  document.getElementById('stat').textContent = rankNow().name + ' · задачи ' + store.ok + '/' + store.all + ' · теория ' + known + '/' + (window.THEORY || []).length + ' · побед ' + store.wins;
+}
+
+var main = document.getElementById('main'), nav = document.getElementById('nav'), timer = null;
+function el(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+function btn(text, fn, cls) { var b = el('button', cls || '', text); b.onclick = fn; return b; }
+
+/* ===== ЗВУК ===== */
+var ac = null, muted = false;
+function tone(freq, dur, vol, delay) {
+  if (muted) return;
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
+  if (ac.state === 'suspended') ac.resume();
+  var t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  g.connect(ac.destination);
+  o.start(t);
+  o.stop(t + dur + 0.1);
+}
+function chime() { tone(523, 0.6, 0.1, 0); tone(784, 0.9, 0.08, 0.12); }
+function boom() { tone(55, 1.8, 0.4, 0); tone(82, 1.2, 0.2, 0); }
+function anthem() {
+  [[262, 330, 392], [294, 370, 440], [330, 415, 494, 659]].forEach(function (chord, i) {
+    chord.forEach(function (f) { tone(f, i === 2 ? 6 : 2.2, 0.06, 4 + i * 1.3); });
+  });
+}
+
+/* ===== СЦЕНА: СЕРВЕРНЫЙ ЗАЛ И ЯДРО ===== */
+var TRACES = [];
+(function () {
+  for (var side = 0; side < 4; side++) {
+    for (var i = -4; i <= 4; i++) {
+      var out = [[0, -1], [1, 0], [0, 1], [-1, 0]][side], across = [-out[1], out[0]];
+      var x = out[0] * 13 + across[0] * i * 2.6, y = out[1] * 13 + across[1] * i * 2.6;
+      var pts = [[x, y]], a = 5 + Math.random() * 12, bend = i * (1 + Math.random() * 2.2), c = 6 + Math.random() * 22;
+      x += out[0] * a; y += out[1] * a; pts.push([x, y]);
+      x += out[0] * Math.abs(bend) + across[0] * bend; y += out[1] * Math.abs(bend) + across[1] * bend; pts.push([x, y]);
+      x += out[0] * c; y += out[1] * c; pts.push([x, y]);
+      TRACES.push({ p: pts, d: Math.random() * 0.75, o: Math.random() });
+    }
+  }
+})();
+function along(p, q) {
+  var lens = [], sum = 0;
+  for (var i = 1; i < p.length; i++) { var l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); lens.push(l); sum += l; }
+  var need = sum * q, res = [p[0]];
+  for (var j = 0; j < lens.length; j++) {
+    if (need >= lens[j]) { res.push(p[j + 1]); need -= lens[j]; }
+    else {
+      var k = need / lens[j];
+      res.push([p[j][0] + (p[j + 1][0] - p[j][0]) * k, p[j][1] + (p[j + 1][1] - p[j][1]) * k]);
+      break;
+    }
+  }
+  return res;
+}
+/* o: t, grow, win, cx, cy, zoom */
+function scene(c, W, H, o) {
+  var U = Math.min(W, H) / 125 * (o.zoom || 1), cx = o.cx || W / 2, cy = o.cy || H / 2, t = o.t;
+  var k = o.win, col = [79 + 151 * k, 209 + 11 * k, 197 - 67 * k].map(Math.round).join(',');
+  var F = H * 0.72;
+  var g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.7);
+  g.addColorStop(0, '#0e2a2c');
+  g.addColorStop(1, '#020607');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(79,209,197,.16)';
+  c.lineWidth = 1;
+  for (var i = -10; i <= 10; i++) { c.beginPath(); c.moveTo(W / 2 + i * 20, F); c.lineTo(W / 2 + i * W / 6, H); c.stroke(); }
+  for (var y = 5; F + y < H; y *= 1.6) { c.beginPath(); c.moveTo(0, F + y); c.lineTo(W, F + y); c.stroke(); }
+  [-1, 1].forEach(function (side) {
+    for (var j = 3; j >= 0; j--) {
+      var far = j / 4, x = W / 2 + side * W * (0.46 - far * 0.26), w = 100 * (1 - far * 0.65), top = H * (0.14 + far * 0.24), bot = H - (H - F) * far;
+      c.fillStyle = '#071214';
+      c.fillRect(x - w / 2, top, w, bot - top);
+      c.strokeStyle = 'rgba(79,209,197,' + (0.35 - far * 0.2) + ')';
+      c.strokeRect(x - w / 2, top, w, bot - top);
+      for (var row = 0; row < 16; row++) {
+        var ry = top + (row + 0.6) * (bot - top) / 17;
+        c.fillStyle = '#0d2022';
+        c.fillRect(x - w * 0.4, ry, w * 0.8, 3);
+        var on = Math.sin(t * 2 + row * 1.7 + j * 3 + side) > 0.2;
+        c.fillStyle = 'rgba(' + col + ',' + (on ? 0.8 : 0.15) + ')';
+        c.fillRect(x + w * 0.28, ry, 4, 3);
+      }
+    }
+  });
+  function X(x) { return cx + x * U; }
+  function Y(y) { return cy + y * U; }
+  function line(p) { c.beginPath(); p.forEach(function (q, i) { c[i ? 'lineTo' : 'moveTo'](X(q[0]), Y(q[1])); }); c.stroke(); }
+  TRACES.forEach(function (s) {
+    var q = clamp((o.grow - s.d) / 0.25);
+    c.lineWidth = Math.max(1, U * 0.35);
+    c.strokeStyle = 'rgba(79,209,197,.12)';
+    line(s.p);
+    if (!q) return;
+    var part = along(s.p, q), end = part[part.length - 1];
+    c.strokeStyle = 'rgba(' + col + ',.75)';
+    line(part);
+    c.fillStyle = 'rgba(' + col + ',.95)';
+    c.beginPath(); c.arc(X(end[0]), Y(end[1]), U * 0.8, 0, 6.29); c.fill();
+    if (q === 1) {
+      var run = along(s.p, (t * 0.35 + s.o) % 1), dot = run[run.length - 1];
+      c.fillStyle = '#eafffb';
+      c.beginPath(); c.arc(X(dot[0]), Y(dot[1]), U * 0.5, 0, 6.29); c.fill();
+    }
+  });
+  var glow = c.createRadialGradient(cx, cy, 0, cx, cy, U * 32);
+  glow.addColorStop(0, 'rgba(' + col + ',' + (0.2 + 0.3 * o.grow + 0.05 * Math.sin(t * 2)) + ')');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = glow;
+  c.fillRect(cx - U * 32, cy - U * 32, U * 64, U * 64);
+  c.fillStyle = '#081719';
+  c.fillRect(X(-13), Y(-13), U * 26, U * 26);
+  c.strokeStyle = 'rgba(' + col + ',.95)';
+  c.lineWidth = Math.max(1.5, U * 0.6);
+  c.strokeRect(X(-13), Y(-13), U * 26, U * 26);
+  c.strokeRect(X(-8), Y(-8), U * 16, U * 16);
+  c.fillStyle = 'rgba(' + col + ',' + (0.35 + 0.65 * o.grow) + ')';
+  c.save();
+  c.translate(cx, cy);
+  c.rotate(t * 0.3);
+  var d = U * (4 + 0.5 * Math.sin(t * 2));
+  c.fillRect(-d / 2, -d / 2, d, d);
+  c.rotate(0.785);
+  c.strokeRect(-d * 0.75, -d * 0.75, d * 1.5, d * 1.5);
+  c.restore();
+}
+
+(function () {
+  var bg = document.getElementById('bg'), b = bg.getContext('2d'), grow = 0.15, win = 0, last = 0;
+  function resize() { bg.width = window.innerWidth; bg.height = window.innerHeight; last = 0; }
+  resize();
+  window.addEventListener('resize', resize);
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.getElementById('over') || now - last < 40) return;
+    last = now;
+    var done = Math.min(4, main.querySelectorAll('.card.done').length);
+    grow += (0.15 + 0.85 * done / 4 - grow) * 0.05;
+    win += ((done >= 3 ? 1 : 0) - win) * 0.04;
+    scene(b, bg.width, bg.height, { t: now / 1000, grow: grow, win: win, cx: bg.width / 2 + (bg.width > 800 ? 146 : 0) });
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ===== КАРТОЧКИ ===== */
+function nextGen(filter) {
+  var list = GEN.filter(filter);
+  var fresh = list.filter(function (g) { return !store.seen[g.n]; });
+  if (!fresh.length) {
+    list.forEach(function (g) { delete store.seen[g.n]; });
+    fresh = list;
+  }
+  var g = pick(fresh);
+  store.seen[g.n] = 1;
+  save();
+  return g;
+}
+function num(s) {
+  s = s.replace(/−/g, '-').replace(',', '.');
+  return s === '' ? NaN : Number(s);
+}
+function check(text, a) {
+  var s = text.trim();
+  var parts = /[\s;]/.test(s) ? s.split(/[\s;]+/) : (a.length > 1 ? s.split(',') : [s]);
+  var u = parts.filter(Boolean).map(num);
+  if (u.length !== a.length) return false;
+  return u.every(function (x, i) { return Math.abs(x - a[i]) < (a[i] % 1 === 0 ? 0.000001 : 0.002); });
+}
+function taskCard(g, title, onWin) {
+  var t = g.f(), counted = false, peeked = false, won = false;
+  var c = el('div', 'card', '<div class="tag">' + (title ? title + ' · ' : '') + g.n + '</div><p>' + t.q + '</p><p class="dim">1) нарисуй блок-схему на бумаге; 2) напиши и запусти код; 3) введи результат; 4) сверь с эталоном.</p>');
+  var res = el('div'), sol = el('div', 'sol');
+  sol.style.display = 'none';
+  var inp = el('input');
+  inp.placeholder = 'числа через пробел';
+  function go() {
+    if (!inp.value.trim()) return;
+    var ok = check(inp.value, t.ans);
+    if (!counted) { counted = true; store.all++; if (ok) store.ok++; save(); }
+    res.className = ok ? 'ok' : 'no';
+    res.textContent = ok ? (peeked ? '✔ Верно, но эталон был открыт: в билет не засчитано.' : '✔ Верно') : '✘ Неверно. Проверь начальные значения и условие цикла.';
+    if (ok && !won && !peeked) {
+      won = true;
+      c.classList.add('done');
+      chime();
+      if (onWin) onWin();
+    }
+  }
+  inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  c.appendChild(inp);
+  c.appendChild(btn('Проверить', go));
+  c.appendChild(btn('Эталон и разбор', function () {
+    peeked = true;
+    if (!counted) { counted = true; store.all++; save(); }
+    if (!sol.innerHTML) sol.innerHTML = '<p>' + t.how + '</p><p><b>Ответ:</b> ' + t.ans.join(' ') + '</p><div class="tag">Блок-схема</div>' + flowSvg(t.flow) + '<div class="tag">Код</div><pre>' + esc(t.code) + '</pre>';
+    sol.style.display = 'block';
+  }));
+  c.appendChild(res);
+  c.appendChild(sol);
+  return c;
+}
+function theoryCard(item, onWin) {
+  var c = el('div', 'card', '<div class="tag">Теория · вопрос ' + item.n + '</div><p><b>' + item.q + '</b></p><div class="dim">Сначала ответь вслух или на бумаге, потом открой образец и сравни честно.</div>');
+  var a = el('div', 'sol', item.a), res = el('div', 'dim'), shown = false, marked = false;
+  a.style.display = 'none';
+  function mark(known) {
+    if (!shown) { res.textContent = 'Сначала открой образец и сравни.'; return; }
+    store.th[item.n] = known ? 1 : 0;
+    save();
+    res.textContent = known ? 'Отмечено: знаю' : 'Отмечено: повторить';
+    if (!marked && known && onWin) { marked = true; c.classList.add('done'); chime(); onWin(); }
+  }
+  c.appendChild(btn('Показать образец', function () { shown = true; a.style.display = 'block'; }));
+  c.appendChild(btn('Знаю', function () { mark(true); }));
+  c.appendChild(btn('Повторить', function () { mark(false); }));
+  c.appendChild(res);
+  c.appendChild(a);
+  return c;
+}
+function takeTheory(skip) {
+  var all = window.THEORY.filter(function (x) { return x.n !== skip; });
+  var weak = all.filter(function (x) { return !store.th[x.n]; });
+  return pick(weak.length && Math.random() < 0.75 ? weak : all);
+}
+
+/* ===== РАЗДЕЛЫ ===== */
+function open(button) {
+  clearInterval(timer);
+  var o = document.getElementById('over');
+  if (o) o.remove();
+  main.innerHTML = '';
+  Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) { b.classList.remove('on'); });
+  if (button) button.classList.add('on');
+  window.scrollTo(0, 0);
+}
+function practice(filter) {
+  var box = el('div');
+  function show() {
+    box.innerHTML = '';
+    box.appendChild(taskCard(nextGen(filter)));
+    box.appendChild(btn('Следующая задача →', show, 'big'));
+  }
+  main.appendChild(box);
+  show();
+}
+function theory() {
+  if (!window.THEORY) {
+    main.appendChild(el('div', 'card', 'Не найден файл theory.js. Он должен лежать в той же папке.'));
+    return;
+  }
+  var box = el('div'), list = el('div', 'card', '<div class="tag">Выбери вопрос</div>');
+  function show(item) {
+    box.innerHTML = '';
+    box.appendChild(theoryCard(item));
+    box.appendChild(btn('Следующий вопрос →', function () { show(takeTheory(item.n)); }, 'big'));
+  }
+  window.THEORY.forEach(function (x) { list.appendChild(btn((store.th[x.n] ? '✔ ' : '') + x.n, function () { show(x); })); });
+  main.appendChild(list);
+  main.appendChild(box);
+  show(takeTheory());
+}
+
+/* ===== ФИНАЛ ===== */
+function finale(hits, spent) {
+  var o = el('div'), cv = el('canvas'), box = el('div', 'final');
+  var boss = el('div', 'boss', 'БОСС · ЭКЗАМЕН<div class="bar"><div style="width:100%"></div></div>');
+  var start = performance.now(), strikes = 0, cx = cv.getContext('2d');
+  o.id = 'over';
+  [cv, boss, box].forEach(function (x) { o.appendChild(x); });
+  document.body.appendChild(o);
+  box.innerHTML = '<h1>БОСС ПОВЕРЖЕН</h1><div>' + (hits === 4 ? 'Четыре из четырёх, без потерь.' : 'Экзамен сдан.') + '<br>Счёт ' + hits + ' из 4 · время ' + Math.floor(spent / 60) + ' мин ' + (spent % 60) + ' с</div>' + rankHtml();
+  box.appendChild(btn(hits === 4 ? 'Завершить' : 'Вернуться к билету', function () { o.remove(); }, 'big'));
+  anthem();
+  function frame(now) {
+    if (!document.body.contains(cv)) return;
+    var W = window.innerWidth, H = window.innerHeight, t = (now - start) / 1000;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    if (strikes < 3 && t > 1.2 + strikes) {
+      strikes++;
+      boss.querySelector('.bar div').style.width = (100 - strikes * 100 / 3) + '%';
+      boom();
+      if (strikes === 3) boss.style.opacity = 0;
+    }
+    var shake = 0;
+    for (var i = 0; i < 3; i++) {
+      var after = t - 1.2 - i;
+      if (after > 0 && after < 0.4) shake = Math.sin(after * 70) * 12 * (1 - after / 0.4);
+    }
+    var p = clamp((t - 3.8) / 3);
+    scene(cx, W, H, { t: t, grow: 0.3 + 0.7 * p, win: p, cx: W / 2 + shake, cy: H * (0.5 - 0.17 * p), zoom: 1.2 - 0.35 * p });
+    var wave = (t - 3.8) / 2;
+    if (wave > 0 && wave < 1) {
+      cx.beginPath();
+      cx.arc(W / 2, H * (0.5 - 0.17 * p), wave * Math.max(W, H) * 0.8, 0, 6.29);
+      cx.strokeStyle = 'rgba(255,228,160,' + (1 - wave) + ')';
+      cx.lineWidth = 3 + 30 * (1 - wave);
+      cx.stroke();
+    }
+    if (t > 6) box.classList.add('show');
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ===== БИЛЕТ ===== */
+function ticket() {
+  var all = 4, goal = 3, hits = 0, left = 90 * 60, won = false;
+  var rankBox = el('div', 'card', rankHtml());
+  var head = el('div', 'card', '<div class="tag">Финал: экзаменационный билет</div><p>2 вопроса теории и 2 практики. Нужно 3 верных из 4 за 90 минут. Открытый эталон не засчитывается.</p>');
+  var hp = el('div', 'bar', '<div></div>'), info = el('div');
+  main.appendChild(rankBox);
+  head.appendChild(hp);
+  head.appendChild(info);
+  main.appendChild(head);
+  function draw() {
+    hp.firstChild.style.width = 100 * hits / all + '%';
+    var time = left > 0 ? '⏱ ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : '⏱ Время вышло';
+    info.textContent = (won ? 'Босс повержен' : 'Верных ответов') + ': ' + hits + ' из ' + all + ' · ' + time;
+  }
+  function hit() {
+    if (left <= 0 && !won) return;
+    hits++;
+    var spent = 90 * 60 - left;
+    if (hits === goal && !won) {
+      won = true;
+      store.wins++;
+      save();
+      clearInterval(timer);
+      rankBox.innerHTML = rankHtml();
+      setTimeout(function () { if (document.body.contains(head)) finale(goal, spent); }, 1200);
+    }
+    if (hits === all) {
+      store.perfect++;
+      save();
+      rankBox.innerHTML = rankHtml();
+      setTimeout(function () { if (document.body.contains(head)) finale(all, spent); }, 1200);
+    }
+    draw();
+  }
+  timer = setInterval(function () { left--; draw(); if (left <= 0) clearInterval(timer); }, 1000);
+  draw();
+  if (window.THEORY) {
+    var t1 = takeTheory(), t2 = takeTheory(t1.n);
+    main.appendChild(theoryCard(t1, hit));
+    main.appendChild(theoryCard(t2, hit));
+  } else {
+    main.appendChild(el('div', 'card', 'Не найден файл theory.js, без теории билет неполный.'));
+  }
+  Object.keys(SEC).forEach(function (s, i) {
+    main.appendChild(taskCard(pick(GEN.filter(function (g) { return g.s === s; })), 'Практика ' + (i + 1), hit));
+  });
+  main.appendChild(btn('Новый билет', function () { open(bossBtn); ticket(); }, 'big'));
+}
+
+function item(text, fn) {
+  var b = btn(text, function () { open(b); fn(); });
+  nav.appendChild(b);
+  return b;
+}
+var bossBtn = item('⚡ Финальный босс', ticket);
+item('📜 Теория', theory);
+item('🎲 Все задачи вперемешку', function () { practice(function () { return true; }); });
+Object.keys(SEC).forEach(function (s) {
+  nav.appendChild(el('h4', '', SEC[s]));
+  item('Весь раздел', function () { practice(function (g) { return g.s === s; }); });
+  GEN.forEach(function (g) {
+    if (g.s === s) item(g.n, function () { practice(function (x) { return x === g; }); });
+  });
+});
+
+/* ===== КНОПКИ В ШАПКЕ ===== */
+var fsb = document.getElementById('fsb');
+function goFull() {
+  var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (f) f.call(e);
+}
+fsb.onclick = function () {
+  if (document.fullscreenElement) document.exitFullscreen(); else goFull();
+};
+document.addEventListener('fullscreenchange', function () { fsb.textContent = document.fullscreenElement ? '✕ Выйти из экрана' : '⛶ На весь экран'; });
+document.getElementById('snd').onclick = function () {
+  muted = !muted;
+  this.textContent = muted ? '🔇 Звук' : '🔊 Звук';
+  if (ac) { if (muted) ac.suspend(); else ac.resume(); }
+};
+document.getElementById('rst').onclick = function () {
+  if (!confirm('Обнулить ранг, победы, статистику задач и отметки по теории?')) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+};
+
+/* ===== ВСТУПЛЕНИЕ ===== */
+stats();
+(function () {
+  var intro = el('div', '', '<p>Вся программа пройдена.</p><p style="animation-delay:1.1s">Остался экзамен.</p><p style="animation-delay:2.2s">В конце пути тебя ждёт Ядро.</p>');
+  intro.id = 'intro';
+  intro.appendChild(btn('⚡ Войти в серверный зал', function () {
+    this.disabled = true;
+    goFull();
+    boom();
+    intro.style.opacity = 0;
+    setTimeout(function () { intro.remove(); open(bossBtn); ticket(); }, 1400);
+  }, 'big'));
+  document.body.appendChild(intro);
+})();
+</script>
+</body>
+</html>
