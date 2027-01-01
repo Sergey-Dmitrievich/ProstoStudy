@@ -8,11 +8,14 @@
 <link rel="stylesheet" href="css/themes.css">
 <style>
   /* всё, что нужно только главной, лежит здесь */
+  main.home{position:relative;z-index:1}
+
   .h-wrap{max-width:1040px;margin:0 auto;padding:34px 20px 70px}
   .h-hero{margin-bottom:30px}
   .h-hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.12;margin:0 0 12px;letter-spacing:-.5px}
   .h-hero h1 b{color:var(--accent,#ffb454)}
   .h-hero p{max-width:640px;font-size:17px;line-height:1.6;opacity:.85;margin:0}
+
 
   .subjgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin:26px 0 34px}
   a.subj{display:block;text-decoration:none;color:inherit;position:relative;overflow:hidden;
@@ -28,7 +31,6 @@
   .subj.matan{--c:#5aa9ff}
   .subj.physics{--c:#6fe08a}
   .subj.cpp{--c:#4fd1c5}
-  .subj.exam{--c:#ffd166}
   .h-ico{font-size:34px;line-height:1;margin-bottom:10px;display:block}
   .h-name{font-size:21px;font-weight:700;margin:0 0 6px;color:var(--c)}
   .h-desc{font-size:15px;line-height:1.55;opacity:.85;margin:0 0 14px}
@@ -40,10 +42,33 @@
   .h-badge{position:absolute;right:16px;top:16px;font-size:12px;padding:3px 10px;border-radius:999px;
     background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.25);z-index:1}
 
+
+  /* ===== особые карточки экзаменов ===== */
+  a.subj.exam,a.subj.cppexam{--c:#e8c468;color:#f3ecdc;border:1px solid rgba(232,196,104,.55);
+    box-shadow:inset 0 0 0 4px rgba(0,0,0,.55),inset 0 0 0 5px rgba(232,196,104,.28),0 10px 30px -18px #e8c468}
+  /* чёрный мрамор с золотыми прожилками */
+  a.subj.exam{background:linear-gradient(160deg,rgba(0,0,0,.18),rgba(0,0,0,.5)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='v' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='4' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='55' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect width='400' height='320' fill='%230b0b0d'/%3E%3Cg filter='url(%23v)' fill='none' stroke-linecap='round'%3E%3Cpath d='M-30 250 L90 190 L170 200 L260 100 L430 30' stroke='%23d4a83f' stroke-width='2.4'/%3E%3Cpath d='M170 200 L230 250 L330 270 L430 330' stroke='%23b8892b' stroke-width='1.3'/%3E%3Cpath d='M260 100 L220 40 L240 -30' stroke='%23f0d58a' stroke-width='1'/%3E%3Cpath d='M-30 60 L70 90 L120 40 L150 -30' stroke='%23b8892b' stroke-width='0.9'/%3E%3Cpath d='M60 340 L120 270 L90 190' stroke='%23f0d58a' stroke-width='0.7'/%3E%3Cpath d='M-30 160 L150 120 L300 190 L430 170' stroke='%23ffffff' stroke-opacity='0.13' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E") center/cover #0b0b0d}
+  /* чёрный обсидиан с золотыми дорожками микросхемы */
+  a.subj.cppexam{background:linear-gradient(160deg,rgba(0,0,0,.1),rgba(0,0,0,.45)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='400' height='320' fill='%23090c0d'/%3E%3Cg fill='none' stroke='%23c99f3a' stroke-width='1.4' stroke-opacity='0.75'%3E%3Cpath d='M400 40 H330 L300 70 H250'/%3E%3Cpath d='M400 62 H345 L315 92 H285 L270 107'/%3E%3Cpath d='M400 84 H358 L328 114 V150'/%3E%3Cpath d='M350 0 V18 L320 48 H280'/%3E%3Cpath d='M400 250 H340 L310 280 H220 L200 300 V320'/%3E%3Cpath d='M400 274 H356 L325 305 V320'/%3E%3Cpath d='M0 290 H50 L75 265 H130'/%3E%3Cpath d='M0 312 H80 L100 292 H150'/%3E%3C/g%3E%3Cg fill='%23f0d58a'%3E%3Ccircle cx='250' cy='70' r='3.5'/%3E%3Ccircle cx='270' cy='107' r='3.5'/%3E%3Ccircle cx='328' cy='150' r='3.5'/%3E%3Ccircle cx='280' cy='48' r='3.5'/%3E%3Ccircle cx='130' cy='265' r='3.5'/%3E%3Ccircle cx='150' cy='292' r='3.5'/%3E%3C/g%3E%3C/svg%3E") center/cover #090c0d}
+  a.subj.exam::before,a.subj.cppexam::before{height:3px;background:linear-gradient(90deg,#7a5a16,#f6e19b,#b8892b,#f6e19b,#7a5a16)}
+  /* золотой блик при наведении */
+  a.subj.exam::after,a.subj.cppexam::after{right:auto;top:0;left:-70%;width:45%;height:100%;border-radius:0;filter:none;opacity:1;
+    background:linear-gradient(105deg,transparent,rgba(255,232,160,.17),transparent);transition:left .7s ease;pointer-events:none}
+  a.subj.exam:hover::after,a.subj.cppexam:hover::after,a.subj.exam:focus-visible::after,a.subj.cppexam:focus-visible::after{left:125%}
+  a.subj.exam:hover,a.subj.cppexam:hover,a.subj.exam:focus-visible,a.subj.cppexam:focus-visible{border-color:#f6e19b;
+    box-shadow:inset 0 0 0 4px rgba(0,0,0,.55),inset 0 0 0 5px rgba(246,225,155,.5),0 14px 38px -14px #e8c468}
+  .subj.exam .h-name,.subj.cppexam .h-name{color:#f0d58a;text-shadow:0 2px 8px #000}
+  .subj.exam .h-desc,.subj.cppexam .h-desc{opacity:1;text-shadow:0 1px 6px #000,0 0 3px #000}
+  .subj.exam .h-meta span,.subj.cppexam .h-meta span{border-color:rgba(232,196,104,.5);color:#f0d58a;background:rgba(0,0,0,.55);opacity:1}
+  .top .tools a.gold{color:#f0d58a;border:1px solid rgba(232,196,104,.6);background:#0b0b0d}
+  .top .tools a.gold:hover{border-color:#f6e19b;box-shadow:0 0 14px -4px #e8c468}
+
+
   .h-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:6px 0 30px}
   .h-how div{padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
   .h-how b{display:block;margin-bottom:5px;color:var(--accent,#ffb454)}
   .h-how span{font-size:14.5px;line-height:1.5;opacity:.85}
+
 
   .h-note{padding:16px 20px;border-radius:14px;border-left:4px solid var(--accent,#ffb454);
     background:rgba(255,255,255,.04);font-size:14.5px;line-height:1.6}
@@ -53,30 +78,49 @@
 </head>
 <body class="theme-algebra">
 
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+
 <header class="top">
   <div class="brand">EDU<b>//</b>HUB</div>
   <div class="tools">
-    <a class="btn ghost sm" href="subjects/exam/index.html">К экзамену →</a>
+    <a class="btn ghost sm gold" href="subjects/exam/index.html">Экзамен: алгем →</a>
+    <a class="btn ghost sm gold" href="subjects/cppexam/index.html">Экзамен: информатика →</a>
   </div>
 </header>
 
+
 <main class="home">
 <div class="h-wrap">
+
 
   <section class="h-hero">
     <h1>Учись по <b>главам</b>,<br>проверяй себя <b>задачами</b></h1>
     <p>Каждая тема объясняется с нуля простыми словами, а потом строго и подробно. В конце главы идёт квест: задачи с проверкой ответа, подсказками и полным разбором. За решённые задачи ты получаешь XP и новые ранги.</p>
   </section>
 
+
   <section class="subjgrid" aria-label="Предметы">
+
 
     <a class="subj exam" href="subjects/exam/index.html">
       <span class="h-ico">🎯</span>
-      <h2 class="h-name">Тренировка к экзамену</h2>
-      <p class="h-desc">Алгебра и аналитическая геометрия: задачи с новыми числами, 33 вопроса теории и пробные билеты с таймером.</p>
+      <h2 class="h-name">Экзамен по алгебре и геометрии</h2>
+      <p class="h-desc">Задачи с новыми числами, 33 вопроса теории и пробные билеты с таймером.</p>
       <div class="h-meta"><span>практика</span><span>теория</span><span>билеты</span></div>
       <span class="h-go">▶ Тренироваться</span>
     </a>
+
+
+    <a class="subj cppexam" href="subjects/cppexam/index.html">
+      <span class="h-ico">🖥️</span>
+      <h2 class="h-name">Экзамен по информатике</h2>
+      <p class="h-desc">Задачи с новыми числами, блок-схемы и код в эталонах, 44 вопроса теории и пробные билеты с таймером.</p>
+      <div class="h-meta"><span>практика</span><span>теория</span><span>билеты</span></div>
+      <span class="h-go">▶ Тренироваться</span>
+    </a>
+
 
     <a class="subj algebra" href="subjects/algebra/index.html" id="card-algebra">
       <span class="h-ico">🧭</span>
@@ -86,6 +130,7 @@
       <span class="h-go" id="go-algebra">▶ Начать</span>
     </a>
 
+
     <a class="subj linear" href="subjects/linear/index.html">
       <span class="h-ico">🧮</span>
       <h2 class="h-name">Линейная алгебра</h2>
@@ -94,6 +139,7 @@
       <span class="h-go">▶ Начать</span>
     </a>
 
+
     <a class="subj geom" href="subjects/geometry/index.html">
       <span class="h-ico">📐</span>
       <h2 class="h-name">Аналитическая геометрия</h2>
@@ -101,6 +147,25 @@
       <div class="h-meta"><span>5 глав</span><span>квесты</span><span>босс</span></div>
       <span class="h-go">▶ Начать</span>
     </a>
+
+
+    <a class="subj cpp" href="subjects/cpp/index.html">
+      <span class="h-ico">💻</span>
+      <h2 class="h-name">Информатика и программирование</h2>
+      <p class="h-desc">C++ с нуля: ветвления, циклы, ряды, блок-схемы и разбор задач, плюс все 44 вопроса теории.</p>
+      <div class="h-meta"><span>8 глав</span><span>квесты</span><span>босс</span></div>
+      <span class="h-go">▶ Начать</span>
+    </a>
+
+
+    <a class="subj physics" href="subjects/physics/index.html">
+      <span class="h-ico">⚛️</span>
+      <h2 class="h-name">Физика</h2>
+      <p class="h-desc">Разбор лабораторных работ: теория простыми словами, расчёты шаг за шагом, контрольные вопросы и задачи с проверкой. Сейчас готова лаба Э9.</p>
+      <div class="h-meta"><span>лаба Э9</span><span>квест</span><span>формулы</span></div>
+      <span class="h-go">▶ Начать</span>
+    </a>
+
 
     <a class="subj matan soon" href="subjects/matan/index.html">
       <span class="h-badge">скоро</span>
@@ -111,23 +176,9 @@
       <span class="h-go">Что здесь будет →</span>
     </a>
 
-    <a class="subj physics" href="subjects/physics/index.html">
-      <span class="h-ico">⚛️</span>
-      <h2 class="h-name">Физика</h2>
-      <p class="h-desc">Разбор лабораторных работ: теория простыми словами, расчёты шаг за шагом, контрольные вопросы и задачи с проверкой. Сейчас готова лаба Э9.</p>
-      <div class="h-meta"><span>лаба Э9</span><span>квест</span><span>формулы</span></div>
-      <span class="h-go">▶ Начать</span>
-    </a>
-
-    <a class="subj cpp" href="subjects/cpp/index.html">
-      <span class="h-ico">💻</span>
-      <h2 class="h-name">Информатика и программирование</h2>
-      <p class="h-desc">Циклы, блок-схемы, разбор лабораторных: что выведет программа, чем отличаются for, while и do...while, типичные задачи. Сейчас готовится лаба 3.</p>
-      <div class="h-meta"><span>лаба 3</span><span>циклы</span><span>блок-схемы</span></div>
-      <span class="h-go">▶ Начать</span>
-    </a>
 
   </section>
+
 
   <section class="h-how">
     <div><b>1. Читай главу</b><span>Сначала «Простыми словами», потом строгое определение, рисунок и пример по шагам.</span></div>
@@ -136,14 +187,18 @@
     <div><b>4. Сдай босса</b><span>Мини-контрольная без подсказок и с таймером. Проверка, готов ли ты к настоящей.</span></div>
   </section>
 
+
   <div class="h-note">
     <b>Про сохранение.</b> Прогресс хранится в браузере (Firefox). Если ты перенесёшь папку или очистишь данные браузера, он может пропасть. Поэтому на странице предмета иногда нажимай <b>«Сохранить»</b>: получится файл, который потом можно загрузить кнопкой <b>«Загрузить»</b>. Открывай платформу всегда одним и тем же способом: двойным кликом по <code>index.html</code> из одной и той же папки.
   </div>
 
+
   <div class="h-foot">EDU//HUB · новый предмет = новая карточка выше + своя папка в <code>subjects/</code></div>
+
 
 </div>
 </main>
+
 
 <script src="js/core.js"></script>
 <script>
@@ -156,6 +211,83 @@
       var go = document.getElementById('go-algebra');
       if (go && xp > 0) go.textContent = '▶ Продолжить · ' + xp + ' XP';
     } catch (e) { /* главная должна работать всегда */ }
+  })();
+</script>
+<script>
+  /* «Дождь из символов» как в курсах, но каждый столбец своего цвета */
+  (function () {
+    var cv = document.getElementById('fx');
+    if (!cv || !cv.getContext) return;
+
+    var reduced = false, saved = null;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    try { saved = localStorage.getItem('edu_fx'); } catch (e) {}
+    var on = saved === null ? !reduced : saved === '1';
+    if (!on) { cv.style.display = 'none'; return; }
+
+    var ctx = cv.getContext('2d'), FS = 18, cols = [], lastT = 0, rafId = 0, tm = 0;
+    var chars = '0123456789→×·∥⊥λμαβφ√∑∫π∂{}=+<>'.split('');
+    /* пары: цвет хвоста, цвет первого символа */
+    var colors = [
+      ['#ffb454', '#ffd9a0'],  /* векторная алгебра */
+      ['#ff6f91', '#ffc9d6'],  /* линейная */
+      ['#5aa9ff', '#bcd9ff'],  /* матанализ */
+      ['#6fe08a', '#c9f2d3'],  /* физика */
+      ['#b48cff', '#dccbff'],  /* геометрия */
+      ['#4fd1c5', '#c4f3ee'],  /* информатика */
+      ['#e8c468', '#f6e19b']   /* экзамены */
+    ];
+
+    function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+    function resize() {
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+      var n = Math.ceil(cv.width / FS), i;
+      cols = [];
+      for (i = 0; i < n; i++) cols.push({ y: Math.floor(Math.random() * -40), c: rnd(colors) });
+      ctx.font = FS + 'px "Cascadia Mono",Consolas,monospace';
+      ctx.textBaseline = 'top';
+    }
+
+    function frame(t) {
+      rafId = requestAnimationFrame(frame);
+      if (t - lastT < 40) return;
+      lastT = t;
+      var i, col, y, h = cv.height;
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,0.13)';
+      ctx.fillRect(0, 0, cv.width, h);
+      ctx.globalCompositeOperation = 'source-over';
+
+      for (i = 0; i < cols.length; i++) {
+        col = cols[i];
+        y = col.y * FS;
+        if (y >= 0) {
+          ctx.fillStyle = col.c[0];
+          ctx.fillText(rnd(chars), i * FS, y - FS);
+          ctx.fillStyle = col.c[1];
+          ctx.fillText(rnd(chars), i * FS, y);
+        }
+        if (y > h && Math.random() > 0.975) {
+          col.y = Math.floor(Math.random() * -20);
+          col.c = rnd(colors);
+        } else col.y++;
+      }
+    }
+
+    window.addEventListener('resize', function () {
+      clearTimeout(tm);
+      tm = setTimeout(resize, 200);
+    });
+    document.addEventListener('visibilitychange', function () {
+      cancelAnimationFrame(rafId);
+      if (!document.hidden) rafId = requestAnimationFrame(frame);
+    });
+
+    resize();
+    rafId = requestAnimationFrame(frame);
   })();
 </script>
 </body>
